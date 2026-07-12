@@ -181,7 +181,8 @@ class DefaultPlaybook(Playbook):
         Decision priority:
         1. ReadySlot eligibility: keeper only joins dangerous balls, side only challenges when suitable.
         2. ``ball_claim_score``: cost based on distance to ball plus ReadySlot preference.
-        3. Lowest player ID wins ties for predictable debugging.
+        3. **Enhanced**: Add offensive position bonus - players closer to opponent goal get priority.
+        4. Lowest player ID wins ties for predictable debugging.
 
         If no role is suitable, fall back to the smallest configured player ID so
         "nobody chases" does not become an extra ``None`` state. Override this method
@@ -201,8 +202,16 @@ class DefaultPlaybook(Playbook):
             robot = context.teammates.get(player_id)
             if robot is None or robot.pose is None:
                 continue
+            
+            base_score = targeting.ball_claim_score(slot, robot.pose, ball)
+            
+            # 【优化点1】进攻位置加成：越靠近对方球门的球员，得分越低（越优先成为chaser）
+            # 这样可以让处于进攻位置的球员优先追球，增加进攻效率
+            offensive_bonus = self._offensive_position_bonus(robot.pose, ball, config)
+            adjusted_score = base_score + offensive_bonus
+            
             scored.append(
-                (targeting.ball_claim_score(slot, robot.pose, ball), player_id)
+                (adjusted_score, player_id)
             )
 
         if not candidates:
@@ -211,14 +220,40 @@ class DefaultPlaybook(Playbook):
             return min(candidates)
 
         tie_margin = config.strategy.teammate_challenge_tie_margin_m
-        # Sort by score ascending; lower is better, and scores within tie_margin are tied.
-        # Ties choose the smallest player ID for predictable debugging.
         ranked = sorted(scored, key=lambda item: item[0])
         best_score = ranked[0][0]
         tied_ids = [
             player_id for score, player_id in ranked if score <= best_score + tie_margin
         ]
         return min(tied_ids)
+    
+    def _offensive_position_bonus(self, pose, ball, config):
+        """计算进攻位置加成，越靠近对方球门，加成越小（得分越低越优先）。
+        
+        当球员在球的前方（更靠近对方球门）时，给予正向加成（减少得分）。
+        这样可以鼓励处于进攻位置的球员去追球，形成更好的进攻态势。
+        """
+        field_length = config.field_length
+        half_length = field_length / 2.0
+        
+        # 球到对方球门的距离
+        ball_to_goal = half_length - ball.x
+        
+        # 球员到对方球门的距离
+        player_to_goal = half_length - pose.x
+        
+        # 如果球员比球更靠近对方球门，给予加成
+        if player_to_goal < ball_to_goal:
+            # 越靠前，加成越大（得分减少越多），最大减少0.5
+            advantage = (ball_to_goal - player_to_goal) / (half_length * 0.5)
+            return -min(0.5, advantage)
+        
+        # 如果球员在球的后方（更靠近己方球门），给予惩罚
+        if player_to_goal > ball_to_goal + 1.0:
+            disadvantage = (player_to_goal - ball_to_goal) / (half_length * 0.5)
+            return min(0.8, disadvantage)
+        
+        return 0.0
 
     def _slot_can_challenge(
         self,

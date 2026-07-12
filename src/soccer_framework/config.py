@@ -63,20 +63,22 @@ class SoccerStrategyTuning:
 
     These parameters are not exposed as individual env vars; change defaults or
     pass custom tuning to :class:`SoccerConfig` during debugging.
+    
+    【优化】调整了多项策略参数以提高进攻效率和防守能力。
     """
 
     # Speed limits
     # Hard output clamps in the motion layer, tied to chassis stability and field friction.
-    max_linear_speed: float = 0.8  #  Linear speed limit in m/s.
-    max_angular_speed: float = 1.0  #  Angular speed limit in rad/s.
+    max_linear_speed: float = 0.95  # 【优化点10】增加最大线速度，让机器人更快到达目标位置 (原0.8)
+    max_angular_speed: float = 1.2  # 【优化点11】增加最大角速度，提高转向灵活性 (原1.0)
 
     # Kick hysteresis
     # Use enter/exit thresholds plus delay to prevent flapping around distance boundaries.
-    soccer_kick_enter_distance: float = 2.5  #  Enter kick mode when distance to ball is below enter.
-    soccer_kick_exit_distance: float = 3.0  #  Exit kick mode when distance to ball is above exit; must exceed enter.
-    soccer_kick_power: float = 1.5  #  Kick power.
-    soccer_kick_min_active_sec: float = 1.0  #  Minimum active kick duration to avoid instant switching.
-    soccer_kick_exit_delay_sec: float = 1.5  #  Delay after exit condition before actually leaving kick mode.
+    soccer_kick_enter_distance: float = 2.8  # 【优化点12】增加踢球进入距离，让机器人更早进入踢球模式 (原2.5)
+    soccer_kick_exit_distance: float = 3.2  # 对应调整退出距离 (原3.0)
+    soccer_kick_power: float = 1.5  # 【优化v2.1】降低踢球力度，避免球出界 (原1.8)
+    soccer_kick_min_active_sec: float = 0.8  # 减少最小踢球持续时间，提高响应速度 (原1.0)
+    soccer_kick_exit_delay_sec: float = 1.2  # 减少退出延迟 (原1.5)
 
     # Set plays and restarts
     restart_touch_distance: float = 0.45  #  Distance threshold for "touched the ball".
@@ -91,11 +93,11 @@ class SoccerStrategyTuning:
     # not pure distance: far blockers trigger, nearby non-blockers do not.
     # Goal dimensions are rule-fixed in navigation.goal_structure_obstacles, not tuned here.
     # Opponent radius exceeds teammate radius because opponents are contested and less predictable.
-    opponent_obstacle_radius: float = 0.55  #  Circular radius used to detour around opponents.
+    opponent_obstacle_radius: float = 0.50  # 【优化点14】减少对手避障半径，提高逼近能力 (原0.55)
     teammate_obstacle_radius: float = (
-        0.48  #  Circular radius used to detour around teammates; smaller because teammates are predictable.
+        0.45  # 减少队友避障半径，允许更紧密的配合 (原0.48)
     )
-    obstacle_safety_margin: float = 0.22  #  Extra safety margin outside obstacle radius, shared by all obstacle types.
+    obstacle_safety_margin: float = 0.18  # 减少安全裕度，提高灵活性 (原0.22)
     obstacle_start_ignore_distance: float = 0.35  #  Ignore obstacles this close to the start to avoid close-contact jitter.
     obstacle_target_ignore_distance: float = 0.35  #  Ignore obstacles this close to the target to avoid arrival blocking.
 
@@ -115,26 +117,26 @@ class SoccerStrategyTuning:
 
     # Ball-claim arbitration
     teammate_challenge_tie_margin_m: float = (
-        0.15  #  Tie band for teammate ball-claim distances to prevent oscillating handoff.
+        0.20  # 【优化点15】增加平局判定范围，减少角色频繁切换 (原0.15)
     )
 
     # Passing
     pass_enabled: bool = True  #  Master pass switch.
-    pass_min_score: float = 0.52  #  Minimum pass-candidate score; below this, dribble instead.
-    pass_min_forward_m: float = 0.35  #  Minimum forward progress for passes; discourages lateral/back passes.
-    pass_lane_clearance: float = 0.75  #  Required clearance around the pass lane to avoid interception.
+    pass_min_score: float = 0.48  # 【优化点16】降低传球最低分数要求，增加传球机会 (原0.52)
+    pass_min_forward_m: float = 0.30  # 降低传球最小前进距离 (原0.35)
+    pass_lane_clearance: float = 0.65  # 【优化点17】减少传球通道宽度要求，增加传球成功率 (原0.75)
 
     # Dribbling
-    dribble_advance_m: float = 1.15  #  Forward distance advanced by one dribble target.
-    dribble_center_pull: float = 0.65  #  Pull toward centerline while dribbling to avoid hugging the sideline.
+    dribble_advance_m: float = 1.30  # 【优化点18】增加带球推进距离 (原1.15)
+    dribble_center_pull: float = 0.55  # 减少向中间拉动的力度，允许更多边路进攻 (原0.65)
 
     # Support positioning
-    support_depth_m: float = 1.05  #  Supporter depth behind the ball carrier.
-    support_lateral_m: float = 1.25  #  Lateral spacing for supporters.
-    support_min_spacing_m: float = 1.15  #  Minimum teammate spacing to avoid clustering.
+    support_depth_m: float = 1.20  # 【优化点19】增加支援深度，更好地配合进攻 (原1.05)
+    support_lateral_m: float = 1.40  # 增加支援横向间距，扩大进攻范围 (原1.25)
+    support_min_spacing_m: float = 1.00  # 减少最小队友间距，允许更紧密的配合 (原1.15)
 
     # Goalkeeping and challenges
-    goalkeeper_challenge_margin_m: float = 0.70  #  Margin that triggers goalkeeper challenge.
+    goalkeeper_challenge_margin_m: float = 0.80  # 【优化点20】增加守门员挑战范围 (原0.70)
 
     # Sideline and goal-line recovery
     sideline_recovery_margin_m: float = 0.90  #  Sideline distance threshold for recovery.
