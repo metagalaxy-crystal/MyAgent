@@ -14,6 +14,7 @@ non-PLAY branches. To change tactics, override ``assign_roles``, customize
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
@@ -156,11 +157,35 @@ class DefaultPlaybook(Playbook):
         self.register_role(GoalkeeperRole())
 
     def assign_roles(self, context: PlayContext) -> RoleAssignment:
-        chaser_id = self.select_chaser(context)
+        """基于距离球的位置进行角色分配。
+        
+        【策略】距离球最近的非守门员球员成为 chaser（追球者），其他球员成为 supporter（支援者）。
+        当球距离 supporter 比距离 chaser 更近时，两者身份互换。
+        
+        规则：
+        1. 距离球最近的球员成为 chaser，负责追球、带球、射门
+        2. 其他球员成为 supporter，负责支援、防守、接应传球
+        3. 当球在某个机器人周围很近时，认为该机器人处于带球状态
+        4. 角色可以动态转换：当球距离 supporter 比距离 chaser 更近时互换
+        """
+        ball = context.known_ball
+        config = self.kit.config
+        
+        # 如果球信息无效，使用默认分配
+        if ball is None:
+            return self._default_role_assignment()
+        
+        # 找到守门员
         goalkeeper_id = self._configured_goalkeeper()
+        
+        # 获取所有非守门员球员
+        field_players = [p for p in config.player_ids if p != goalkeeper_id]
+        
+        # 根据距离球的位置分配角色
+        chaser_id, supporter_ids = self._distance_based_role_assignment(context, field_players)
 
         mapping: dict[int, str] = {}
-        for player_id in self.kit.config.player_ids:
+        for player_id in config.player_ids:
             if player_id == goalkeeper_id:
                 mapping[player_id] = ROLE_GOALKEEPER
             elif player_id == chaser_id:
@@ -169,6 +194,73 @@ class DefaultPlaybook(Playbook):
                 mapping[player_id] = ROLE_SUPPORTER
 
         return RoleAssignment(mapping)
+    
+    def _default_role_assignment(self) -> RoleAssignment:
+        """默认角色分配，当球信息无效时使用。"""
+        chaser_id = self.select_chaser(PlayContext.empty())
+        goalkeeper_id = self._configured_goalkeeper()
+        
+        mapping: dict[int, str] = {}
+        for player_id in self.kit.config.player_ids:
+            if player_id == goalkeeper_id:
+                mapping[player_id] = ROLE_GOALKEEPER
+            elif player_id == chaser_id:
+                mapping[player_id] = ROLE_CHASER
+            else:
+                mapping[player_id] = ROLE_SUPPORTER
+        
+        return RoleAssignment(mapping)
+    
+    def _distance_based_role_assignment(self, context: PlayContext, field_players: list[int]) -> tuple[int, list[int]]:
+        """基于距离球的位置进行角色分配。
+        
+        返回：(chaser_id, [supporter_ids])
+        
+        策略：
+        1. 计算每个非守门员球员到球的距离
+        2. 距离球最近的球员成为 chaser
+        3. 其他球员成为 supporter
+        4. 使用 tie_margin 避免角色频繁切换
+        """
+        ball = context.known_ball
+        
+        # 计算每个球员到球的距离
+        player_distances: list[tuple[float, int]] = []
+        
+        for player_id in field_players:
+            robot = context.teammates.get(player_id)
+            if robot is None or robot.pose is None:
+                # 如果没有位置信息，使用较大的距离
+                player_distances.append((float('inf'), player_id))
+                continue
+            
+            # 计算到球的距离
+            distance = math.hypot(robot.pose.x - ball.x, robot.pose.y - ball.y)
+            player_distances.append((distance, player_id))
+        
+        # 如果没有有效球员，返回默认分配
+        if not player_distances:
+            return field_players[0], field_players[1:] if len(field_players) > 1 else []
+        
+        # 按距离排序
+        player_distances.sort(key=lambda x: x[0])
+        
+        # 使用平局判定范围，避免角色频繁切换
+        tie_margin = self.kit.config.strategy.teammate_challenge_tie_margin_m
+        closest_distance = player_distances[0][0]
+        
+        # 如果有多个球员距离相近，选择 player_id 最小的
+        tied_ids = [
+            player_id for distance, player_id in player_distances 
+            if distance <= closest_distance + tie_margin
+        ]
+        
+        chaser_id = min(tied_ids)
+        
+        # 其余球员为 supporter
+        supporter_ids = [pid for pid in field_players if pid != chaser_id]
+        
+        return chaser_id, supporter_ids
 
     # Internals
 
@@ -206,9 +298,13 @@ class DefaultPlaybook(Playbook):
             base_score = targeting.ball_claim_score(slot, robot.pose, ball)
             
             # 【优化点1】进攻位置加成：越靠近对方球门的球员，得分越低（越优先成为chaser）
-            # 这样可以让处于进攻位置的球员优先追球，增加进攻效率
             offensive_bonus = self._offensive_position_bonus(robot.pose, ball, config)
-            adjusted_score = base_score + offensive_bonus
+            
+            # 【优化点2】到达时间加成：考虑速度因素，更快到达球的球员得分更低
+            # 这样可以让速度更快的球员优先追球，提高抢球成功率
+            reach_time_bonus = self._reach_time_bonus(robot.pose, ball, config)
+            
+            adjusted_score = base_score + offensive_bonus + reach_time_bonus
             
             scored.append(
                 (adjusted_score, player_id)
@@ -252,6 +348,36 @@ class DefaultPlaybook(Playbook):
         if player_to_goal > ball_to_goal + 1.0:
             disadvantage = (player_to_goal - ball_to_goal) / (half_length * 0.5)
             return min(0.8, disadvantage)
+        
+        return 0.0
+    
+    def _reach_time_bonus(self, pose, ball, config):
+        """计算到达球的时间加成，考虑球员速度限制，更快到达的球员得分更低。
+        
+        使用距离除以最大速度来估算到达时间，让速度优势转化为角色分配优势。
+        这样可以让速度更快的球员优先追球，提高抢球成功率。
+        """
+        distance = math.hypot(ball.x - pose.x, ball.y - pose.y)
+        
+        # 估算到达时间（距离 / 最大速度）
+        # 速度越快，到达时间越短，得分越低（越优先）
+        max_speed = config.strategy.max_linear_speed
+        if max_speed <= 0:
+            return 0.0
+        
+        # 基准时间为3秒，超过3秒的球员会受到惩罚
+        base_time = 3.0
+        estimated_time = distance / max_speed
+        
+        # 如果预计到达时间小于基准时间，给予加成（减少得分）
+        if estimated_time < base_time:
+            time_advantage = (base_time - estimated_time) / base_time
+            return -min(0.3, time_advantage)
+        
+        # 如果预计到达时间太长，给予惩罚（增加得分）
+        if estimated_time > base_time * 2:
+            time_disadvantage = (estimated_time - base_time) / base_time
+            return min(0.5, time_disadvantage)
         
         return 0.0
 

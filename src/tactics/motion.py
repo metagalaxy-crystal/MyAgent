@@ -153,11 +153,16 @@ class MotionController:
         kick_theta: float,
         approach_offset: float = 0.4,
     ) -> Pose2D:
-        """Approach target behind the ball: step back by ``approach_offset`` opposite the kick direction, then clamp inside the field."""
+        """Approach target behind the ball: step back by ``approach_offset`` opposite the kick direction, then clamp inside the field.
+        
+        【修复】之前的实现总是向球的 -x 方向后退，而不是根据踢球方向调整。
+        现在根据 kick_theta 方向，在球的反方向后退 approach_offset 距离，
+        这样机器人才能正确地从球的后方踢球。
+        """
         return self._field.clamp_inside_field(
             Pose2D(
-                x=ball.x - approach_offset,
-                y=ball.y,
+                x=ball.x - approach_offset * math.cos(kick_theta),
+                y=ball.y - approach_offset * math.sin(kick_theta),
                 theta=kick_theta,
             )
         )

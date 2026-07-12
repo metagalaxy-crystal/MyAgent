@@ -74,11 +74,11 @@ class SoccerStrategyTuning:
 
     # Kick hysteresis
     # Use enter/exit thresholds plus delay to prevent flapping around distance boundaries.
-    soccer_kick_enter_distance: float = 2.8  # 【优化点12】增加踢球进入距离，让机器人更早进入踢球模式 (原2.5)
-    soccer_kick_exit_distance: float = 3.2  # 对应调整退出距离 (原3.0)
-    soccer_kick_power: float = 1.8  # 【优化点13】增加踢球力度，提高射门成功率 (原1.5)
-    soccer_kick_min_active_sec: float = 0.8  # 减少最小踢球持续时间，提高响应速度 (原1.0)
-    soccer_kick_exit_delay_sec: float = 1.2  # 减少退出延迟 (原1.5)
+    soccer_kick_enter_distance: float = 3.0  # 【优化】增加踢球进入距离，让机器人更早进入踢球模式
+    soccer_kick_exit_distance: float = 3.4  # 对应调整退出距离
+    soccer_kick_power: float = 1.5  # 【优化】降低踢球力度，避免球出界，提高控球率 (原1.8)
+    soccer_kick_min_active_sec: float = 0.6  # 【优化】减少最小踢球持续时间，提高响应速度 (原0.8)
+    soccer_kick_exit_delay_sec: float = 1.0  # 【优化】减少退出延迟，更快进入下一个动作 (原1.2)
 
     # Set plays and restarts
     restart_touch_distance: float = 0.45  #  Distance threshold for "touched the ball".
@@ -122,9 +122,9 @@ class SoccerStrategyTuning:
 
     # Passing
     pass_enabled: bool = True  #  Master pass switch.
-    pass_min_score: float = 0.48  # 【优化点16】降低传球最低分数要求，增加传球机会 (原0.52)
-    pass_min_forward_m: float = 0.30  # 降低传球最小前进距离 (原0.35)
-    pass_lane_clearance: float = 0.65  # 【优化点17】减少传球通道宽度要求，增加传球成功率 (原0.75)
+    pass_min_score: float = 0.50  # 【优化】适当提高传球最低分数要求，确保传球质量 (原0.48)
+    pass_min_forward_m: float = 0.20  # 【优化】降低传球最小前进距离，允许更多传球选项 (原0.30)
+    pass_lane_clearance: float = 0.70  # 【优化】增加传球通道宽度要求，减少被拦截风险 (原0.65)
 
     # Dribbling
     dribble_advance_m: float = 1.30  # 【优化点18】增加带球推进距离 (原1.15)
