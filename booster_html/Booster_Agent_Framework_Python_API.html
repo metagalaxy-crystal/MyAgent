@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booster Agent Framework Python API</title>
+  <style>
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #2c3e50;
+      font-size: 16px;
+      background: #f7f8fa;
+    }
+    .document-container { max-width: 840px; margin: 0 auto; padding: 20px; background: #fff; }
+    .document-title { margin: 0 0 20px 0; font-size: 32px; font-weight: 600; color: #2c3e50; line-height: 1.4; }
+    .document-content { font-size: 16px; line-height: 1.7; color: #2c3e50; }
+    .document-content img { max-width: 100% !important; height: auto !important; display: block !important; margin: 20px auto !important; border-radius: 0; border: 0; }
+    .document-content h1, .document-content h2, .document-content h3, .document-content h4, .document-content h5, .document-content h6,
+    .document-content .feishu-heading-1, .document-content .feishu-heading-2, .document-content .feishu-heading-3,
+    .document-content .feishu-heading-4, .document-content .feishu-heading-5, .document-content .feishu-heading-6 {
+      margin-bottom: 10px;
+      line-height: 1.4;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+    .document-content h1 { font-size: 32px; margin-top: 24px; }
+    .document-content h2 { font-size: 28px; margin-top: 20px; }
+    .document-content h3 { font-size: 24px; margin-top: 18px; }
+    .document-content h4 { font-size: 20px; margin-top: 16px; }
+    .document-content h5 { font-size: 18px; margin-top: 14px; }
+    .document-content h6 { font-size: 16px; margin-top: 12px; }
+    .document-content .feishu-heading-1 { font-size: 32px; margin-top: 24px; }
+    .document-content .feishu-heading-2 { font-size: 28px; margin-top: 20px; }
+    .document-content .feishu-heading-3 { font-size: 24px; margin-top: 18px; }
+    .document-content .feishu-heading-4 { font-size: 20px; margin-top: 16px; }
+    .document-content .feishu-heading-5 { font-size: 18px; margin-top: 14px; }
+    .document-content .feishu-heading-6 { font-size: 16px; margin-top: 12px; }
+    .document-content p,
+    .document-content .feishu-text { margin: 18px 0; text-align: justify; }
+    .document-content hr,
+    .document-content .feishu-divider { margin: 30px 0; border: none; border-top: 1px solid #e0e0e0; height: 1px; }
+    .document-content table,
+    .document-content .feishu-table,
+    .document-content .feishu-sheet {
+      margin: 25px 0;
+      border-collapse: collapse;
+      width: 100%;
+      table-layout: auto;
+      border: 1px solid #e0e0e0;
+    }
+    .document-content table th, .document-content table td,
+    .document-content .feishu-table th, .document-content .feishu-table td,
+    .document-content .feishu-sheet th, .document-content .feishu-sheet td,
+    .document-content .feishu-table-cell, .document-content .feishu-sheet-cell, .document-content .feishu-sheet-header {
+      border: 1px solid #e0e0e0;
+      padding: 12px 15px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .document-content table th,
+    .document-content .feishu-table th,
+    .document-content .feishu-sheet th,
+    .document-content .feishu-sheet-header {
+      background: #f8f9fa;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+    .document-content table tr:nth-child(even),
+    .document-content .feishu-table tr:nth-child(even),
+    .document-content .feishu-sheet tr:nth-child(even) { background-color: #f8f9fa; }
+    .document-content .feishu-sheet-container { margin: 16px 0; overflow-x: auto; }
+    .document-content .feishu-ordered-list,
+    .document-content .feishu-bullet-list { margin: 16px 0; padding-left: 24px; }
+    .document-content .feishu-ordered-list li::marker,
+    .document-content .feishu-bullet-list li::marker { color: #0084ff; }
+    .document-content blockquote { margin: 0 !important; border-left: 2px solid #bcbfc4; color: #646a73; padding-left: 10px; }
+    .document-content a { color: #336df4; text-decoration: none; font-weight: 400; }
+    .document-content a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .document-content u { text-decoration: underline; text-underline-offset: 4px; }
+    .document-content code { background: #f4f6f8; padding: 4px 8px; font-family: "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace; font-size: 14px; color: #e74c3c; border-radius: 4px; }
+    .document-content pre,
+    .document-content .feishu-code { background: #f4f6f8; color: #2c3e50; padding: 20px; border: 1px solid #e0e0e0; overflow-x: auto; margin: 25px 0; border-radius: 6px; }
+    .document-content pre code { background: none; padding: 0; color: #2c3e50; border-radius: 0; }
+    .document-content pre.fc-code-block { position: relative; counter-reset: code-line; padding: 14px 0; border-color: #d1d9e0; }
+    .document-content pre.fc-code-block[data-language]::before {
+      content: attr(data-language);
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 11px;
+      line-height: 1.4;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #667085;
+      background: #e9edf3;
+      text-transform: lowercase;
+      letter-spacing: 0.02em;
+    }
+    .document-content pre.fc-code-block .fc-code-line {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 12px;
+      padding: 0 16px 0 14px;
+      counter-increment: code-line;
+    }
+    .document-content pre.fc-code-block .fc-code-line::before {
+      content: counter(code-line);
+      color: #98a2b3;
+      text-align: right;
+      user-select: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .document-content pre.fc-code-block .fc-code-line-content {
+      display: block;
+      min-width: 0;
+      white-space: pre;
+      overflow-wrap: normal;
+      word-break: normal;
+      tab-size: 2;
+    }
+    .document-content .fc-file-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      margin: 8px 0;
+      padding: 8px 12px;
+      border: 1px solid #d1d9e0;
+      border-radius: 6px;
+      background: #f6f8fa;
+      color: #0969da;
+      text-decoration: none;
+    }
+    .document-content .fc-file-card:hover { text-decoration: none; background: #eef2f6; }
+    .document-content .fc-file-card[data-file-type="video"] { border-color: #b5caf8; background: #eef4ff; color: #1d4ed8; }
+    .document-content .fc-file-icon { flex: 0 0 auto; font-size: 16px; line-height: 1; }
+    .document-content .fc-file-meta { min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+    .document-content .fc-file-name { word-break: break-all; overflow-wrap: anywhere; }
+    .document-content .fc-file-size { color: #667085; font-size: 12px; white-space: nowrap; }
+    .document-content .feishu-file {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid #d1d9e0;
+      border-radius: 6px;
+      text-decoration: none;
+      color: #0969da;
+      margin: 8px 0;
+      background: #f6f8fa;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .document-content .feishu-file:hover { text-decoration: none; background: #eef2f6; }
+    .document-content .feishu-file .file-icon { flex: 0 0 auto; font-size: 16px; line-height: 1; }
+    .document-content .feishu-file .file-name { min-width: 0; word-break: break-all; overflow-wrap: anywhere; }
+    .document-content .feishu-file-static { color: #344054; }
+    .document-content .view-container { margin: 8px 0; }
+    .document-content .file-link {
+      color: #336df4;
+      text-decoration: none;
+      font-weight: 400;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+    .document-content .file-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .document-content .feishu-todo-list { list-style: none; padding-left: 0; margin: 16px 0; }
+    .document-content .feishu-todo { margin: 4px 0; display: flex; align-items: flex-start; }
+    .document-content .feishu-todo > span { color: inherit; }
+    .document-content .feishu-todo .checked { color: #98a2b3; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+    .document-content .feishu-image { max-width: 100%; height: auto; margin: 8px 0; }
+    .document-content .feishu-image-container { margin: 8px 0; text-align: left; }
+    .document-content .feishu-image-container.center { text-align: center; }
+    .document-content .feishu-image-container.right { text-align: right; }
+    .document-content .feishu-whiteboard {
+      border: 1px solid #dfe2e5;
+      border-radius: 6px;
+      margin: 16px 0;
+      overflow: hidden;
+      background: #fff;
+    }
+    .document-content .whiteboard-content { padding: 12px; }
+    .document-content .callout { border-left: 3px solid #3370ff; background: #f5f7fa; border-radius: 4px; padding: 10px 14px; margin: 12px 0; }
+    .document-content > div:empty,
+    .document-content p:empty { display: none; }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .document-container { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+      .document-content { max-width: none !important; margin: 0 !important; color: black !important; }
+    }
+  
+  </style>
+</head>
+<body>
+  <div class="document-container">
+    <h1 class="document-title">Booster Agent Framework Python API</h1>
+    <div class="document-content">
+      <h2 class="feishu-heading-2">API组成与使用概述</h2>
+<h3 class="feishu-heading-3">1.1 模块划分</h3>
+<div class="feishu-text">可用 API 可分为以下几个子系统：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">Agent 基类：     运行配置、生命周期响应、组件管理器获取。</li>
+<li class="feishu-bullet">UI 组件系统：    组件声明、组件更新、页面切换、Toast 推送。</li>
+<li class="feishu-bullet">参数系统：        参数读写、参数校验、参数变更回调。</li>
+<li class="feishu-bullet">手柄与快捷键：  组合键描述、快捷键元数据查询。</li>
+<li class="feishu-bullet">机器人状态：     机器人模式等运行状态访问。</li>
+<li class="feishu-bullet">存储系统：        Agent 配置目录下的文件读写。</li>
+<li class="feishu-bullet">工具函数：        配置读取、系统 API Level 查询。</li>
+</ul>
+<h3 class="feishu-heading-3">1.2 使用范式</h3>
+<div class="feishu-text"><span style="color: rgb(36,91,219)">step1.</span> 导入接口: import <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">booster_agent_framework</code>模块</div>
+<div class="feishu-text"><span style="color: rgb(36,91,219)">step2. </span>实现Agent: 继承<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase</code>类, 复写/扩展方法</div>
+<div class="feishu-text"><span style="color: rgb(36,91,219)">step3.</span> 通过Agent类<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self</code>指针获取顶层API对象</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.component_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code>：访问组件管理器。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.parameter_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code>：访问参数管理器。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.storage_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code>：访问存储管理器。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.robot_states</code>：读取当前机器人状态集合。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.agent_state</code>：读取当前 Agent 生命周期状态。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.logger</code>：访问日志对象。</li>
+</ul>
+<div class="feishu-text"><span style="color: rgb(36,91,219)">step4.</span> 调用具体接口</div>
+<h3 class="feishu-heading-3">1.3 最小Agent示例</h3>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">from booster_agent_framework import (</span></span><span class="fc-code-line"><span class="fc-code-line-content">    AgentBase,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    AgentFeatures,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    DefaultStateIconComponent,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">class MyAgent(AgentBase):</span></span><span class="fc-code-line"><span class="fc-code-line-content">    def __init__(self) -&gt; None:</span></span><span class="fc-code-line"><span class="fc-code-line-content">        super().__init__(AgentFeatures())</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">        demo_component = DefaultStateIconComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">            &quot;demo&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">            LocaleString(&quot;Demo&quot;, &quot;示例&quot;),</span></span><span class="fc-code-line"><span class="fc-code-line-content">            &quot;res/demo.png&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">            False,</span></span><span class="fc-code-line"><span class="fc-code-line-content">            self.on_demo_click,</span></span><span class="fc-code-line"><span class="fc-code-line-content">        )</span></span><span class="fc-code-line"><span class="fc-code-line-content">        self.component_manager.add_component(demo_component)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    def on_demo_click(self, component):</span></span><span class="fc-code-line"><span class="fc-code-line-content">        self.logger.info(f&quot;clicked: {component.id}&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">        return LocaleString(&quot;Clicked&quot;, &quot;已点击&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    def on_agent_activated(self) -&gt; None:</span></span><span class="fc-code-line"><span class="fc-code-line-content">        self.logger.info(&quot;agent activated&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    def on_agent_close(self) -&gt; None:</span></span><span class="fc-code-line"><span class="fc-code-line-content">        self.logger.info(&quot;agent closing&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<h3 class="feishu-heading-3">1.4 线程模型说明</h3>
+<div class="feishu-text">框架的 API 回调模型类似 Android 的事件回调模型，所有用户回调都在主线程串行执行，而不是每个回调运行在独立业务线程中。框架会等待需要返回结果的回调完成，因此单个回调耗时过长会阻塞后续 Python 回调、延迟当前请求的返回，并可能造成前端 APP 操作卡顿。</div>
+<div class="feishu-text"><strong>注意事项：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">回调应尽快返回，不要在回调里做长时间 IO、sleep、join、future wait，也不要等待另一个 Python 回调、app 后续操作、参数事件或 robot state 事件来完成当前回调。</li>
+<li class="feishu-bullet">Python 中使用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">asyncio</code> 不等于后台执行：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">asyncio.run()</code> 仍会占住当前回调直到 coroutine 完成，只创建 coroutine 但不运行也不会产生实际异步效果。</li>
+</ul>
+<div class="feishu-text"><strong>耗时操作建议方案：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">耗时任务应投递到开发者自己的后台线程、进程或外部服务中执行；</li>
+<li class="feishu-bullet">回调只做参数校验、状态记录、任务启动并快速返回。任务完成后再通过状态发布、组件更新、toast、事件或下次查询通知结果；</li>
+<li class="feishu-bullet">如果必须同步等待，应设置明确的短超时，并确认被等待的结果不依赖当前回调返回后才有机会执行。</li>
+</ul>
+<h2 class="feishu-heading-2">Agent 基类</h2>
+<h3 class="feishu-heading-3">2.1 AgentBase</h3>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase</code> 是所有 Python Agent 的基类。它处理与BoosterAgent管理器的通信、操纵杆事件和组件生命周期，Agent 业务类应继承该类型。</div>
+<div class="feishu-text">构造函数：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase(agent_features: AgentFeatures)</code></div>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">on_agent_activated() -&gt; None</code></li>
+</ul>
+<div class="feishu-text">Agent 激活时的生命周期回调。Python 子类可重写。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">on_agent_close() -&gt; None</code></li>
+</ul>
+<div class="feishu-text">Agent 关闭前的生命周期回调。Python 子类可重写。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">register_robot_states_callback(callback) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">注册机器人状态变化回调。</div>
+<div class="feishu-text">回调签名：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Callable[[RobotStatesAggregation, RobotStatesAggregation], None]</code></div>
+<div class="feishu-text">回调参数顺序为：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(old_state, cur_state)</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">call_booster_interface_api(loco_api_id, body, timeout_ms) -&gt; tuple[int, str]</code></li>
+</ul>
+<div class="feishu-text">调用 Booster Interface API(高层运控接口)。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">参数：</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">loco_api_id: int</code> , 取值参考：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">booster_robotics_sdk_python.LocoApiId</code></li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">body: str</code>，与 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">loco_api_id</code> 对应的 JSON 请求体</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">timeout_ms: int</code>，超时时间，单位毫秒</li>
+<li class="feishu-bullet">返回：</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">tuple[int, str]</code>：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(status_code, response_body)</code></li>
+<li class="feishu-bullet">示例：</li>
+</ul>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">from booster_robotics_sdk_python import (</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocoApiId,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    WaveHandParameter,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    HandIndex,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    HandAction,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">status, body = self.call_booster_interface_api(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocoApiId.kWaveHand,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    WaveHandParameter(HandIndex.kRightHand, HandAction.kHandOpen).to_json_str(),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    1000,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">agent_id: str</code></li>
+</ul>
+<div class="feishu-text">当前 Agent ID。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">agent_state: AgentState</code></li>
+</ul>
+<div class="feishu-text">当前 Agent 生命周期状态。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">component_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r: ComponentM</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code></li>
+</ul>
+<div class="feishu-text">组件管理器。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">logger: Logger</code></li>
+</ul>
+<div class="feishu-text">日志对象。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">parameter_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r: BoosterAgentParameterM</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code></li>
+</ul>
+<div class="feishu-text">参数管理器。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">robot_states: RobotStatesAggregation</code></li>
+</ul>
+<div class="feishu-text">机器人当前状态集合。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">storage_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r: StorageM</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code></li>
+</ul>
+<div class="feishu-text">存储管理器。</div>
+<h3 class="feishu-heading-3">2.2 AgentFeatures</h3>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentFeatures</code> 用于配置 Agent 初始化时启用的内建能力。</div>
+<div class="feishu-text"><strong>构造函数：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">AgentFeatures(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    enable_orchestration: bool = True,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    enable_auto_getup: bool = False,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    auto_get_up_shortcut: JoystickEvent | None = None,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    param_schema_path: str = &quot;&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    enable_telemetry_report: bool = False,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>参数说明：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">enable_orchestration</code>：是否启用内建自定义动作能力。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">enable_auto_getup</code>：是否启用自动起身。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">auto_get_up_shortcut</code>：自动起身快捷键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">param_schema_path</code>：参数 schema 文件路径，用于在APP中配置存储Agent需要的参数信息。详情请参考 参数系统 章节。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">enable_telemetry_report</code>：是否启用遥测事件上报。</li>
+</ul>
+<div class="feishu-text"><strong>示例：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">features = AgentFeatures(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    enable_orchestration=True,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    enable_auto_getup=True,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    auto_get_up_shortcut=JoystickEvent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">        JoystickEventType.kBUTTON_DOWN_OR_HAT,</span></span><span class="fc-code-line"><span class="fc-code-line-content">        [JoystickKey.kLT, JoystickKey.kHAT_UP],</span></span><span class="fc-code-line"><span class="fc-code-line-content">    ),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    param_schema_path=&quot;res/params/schema.json&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    enable_telemetry_report=False,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<h3 class="feishu-heading-3">2.3 AgentState</h3>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentState</code> 为 Agent 生命周期状态枚举。</div>
+<div class="feishu-text"><strong>成员：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentState.kUninitialized</code>：尚未初始化。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentState.kInactive</code>：已初始化但未激活。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentState.kActive</code>：已激活并处于运行状态。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentState.kFinalized</code>：已结束生命周期。</li>
+</ul>
+<h2 class="feishu-heading-2">UI 组件系统</h2>
+<h3 class="feishu-heading-3">3.1 基础组件类型</h3>
+<h4 class="feishu-heading-4"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Component</code></strong></h4>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Component</code> 是所有 UI 组件的基类，代表移动应用上的一个UI元素（可点击的按钮）。</div>
+<div class="feishu-text"><strong>构造函数：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">Component(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    id: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    name: LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    click_callback: Callable[[Component], LocaleString | None] | None = None,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    shortcut_id: str = &quot;&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    display_sequence: int = ComponentDisplaySequenceAuto,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>参数说明：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">id</code>：组件唯一标识。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">name</code>：组件显示名称。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">click_callback</code>：点击回调；返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">LocaleString</code> 时框架会将其作为 Toast 文本显示。</li>
+<li class="feishu-bullet">注意：click_callback 接收到的是本次点击事件的 Component 副本，不是 ComponentManager 中的实时对象；如需刷新 UI，请用 component.id 获取真实组件后更新；若组件由 ComponentStatePageProxy 管理，建议通过 proxy 的 predicate 驱动状态，避免在回调中手动改 state。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut_id</code>：引用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">agent.toml</code> 中 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">component_shortcuts.shortcut_list</code> 定义的快捷键 ID。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">display_sequence</code>：显示顺序；按数值从小到大排序，数值小的优先显示，通常表现为从左到右；默认自动分配。</li>
+</ul>
+<div class="feishu-text"><strong>属性：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">display_sequence: int</code>，可读写。按数值从小到大排序，数值小的优先显示。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">id: str</code>，只读。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">name: LocaleString</code>，可读写。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut: JoystickEvent</code>，可读写。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">type: ComponentType</code>，只读，枚举类型。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kICON</code>（无状态）</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kSTATE_ICON</code>（整数状态）</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kDEFAULT_STATE_ICON</code>（布尔状态）。</li>
+</ul>
+<div class="feishu-text"></div>
+<h4 class="feishu-heading-4"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">IconComponent</code></strong></h4>
+<div class="feishu-text">带图标路径的基础图标组件，继承 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Component</code>。</div>
+<div class="feishu-text"><strong>构造函数：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">IconComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    id: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    name: LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    icon_path: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    click_callback: Callable[[Component], LocaleString | None] | None = None,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    shortcut_id: str = &quot;&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    display_sequence: int = ComponentDisplaySequenceAuto,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>属性：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">activated: bool</code>，可读写。是否已激活，false没有激活，true已经激活。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">need_activate: bool</code>，可读写。是否需要激活，false不需要，true需要。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">path: str</code>，可读写。图标图片的文件路径。</li>
+</ul>
+<div class="feishu-text"></div>
+<h4 class="feishu-heading-4"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">StateIconComponent</code></strong></h4>
+<div class="feishu-text">整型状态组件，继承 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">IconComponent</code>。</div>
+<div class="feishu-text"><strong>构造函数：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">StateIconComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    id: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    name: LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    icon_path: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    state: int,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    click_callback: Callable[[Component], LocaleString | None] | None = None,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    shortcut_id: str = &quot;&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    display_sequence: int = ComponentDisplaySequenceAuto,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>属性：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">state: int</code>，可读写。组件当前的状态值。</li>
+</ul>
+<div class="feishu-text">适合多状态图标，例如 0/1/2 三态展示。</div>
+<div class="feishu-text"></div>
+<h4 class="feishu-heading-4"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">DefaultStateIconComponent</code></strong></h4>
+<div class="feishu-text">布尔状态组件，继承 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">StateIconComponent</code>。组件状态将会在APP或Studio中通过高亮等方式展示。</div>
+<div class="feishu-text"><strong>构造函数：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">DefaultStateIconComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    id: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    name: LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    icon_path: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    state: bool,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    click_callback: Callable[[Component], LocaleString | None] | None = None,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    shortcut_id: str = &quot;&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    display_sequence: int = ComponentDisplaySequenceAuto,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>属性：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">state: bool</code>，可读写。组件当前的状态值。</li>
+</ul>
+<div class="feishu-text">适合开关类组件。</div>
+<div class="feishu-text"><strong>示例：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">from booster_agent_framework import Component, DefaultStateIconComponent, LocaleString</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">def on_wave_click(component: Component) -&gt; LocaleString:</span></span><span class="fc-code-line"><span class="fc-code-line-content">    wave = component</span></span><span class="fc-code-line"><span class="fc-code-line-content">    wave.state = not wave.state</span></span><span class="fc-code-line"><span class="fc-code-line-content">    self.component_manager.update_component(wave)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    if wave.state:</span></span><span class="fc-code-line"><span class="fc-code-line-content">        return LocaleString(&quot;Waving&quot;, &quot;正在挥手&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">    return LocaleString(&quot;Wave Stopped&quot;, &quot;已停止挥手&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.wave_component = DefaultStateIconComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;wave&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocaleString(&quot;Wave&quot;, &quot;挥手&quot;),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;res/wave.png&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    False,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    on_wave_click,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.component_manager.add_component(self.wave_component)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"></div>
+<h4 class="feishu-heading-4"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">PlaceholderComponent</code></strong></h4>
+<div class="feishu-text">占位组件，继承 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">IconComponent</code>。</div>
+<div class="feishu-text"><strong>构造函数：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">PlaceholderComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    id: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    name: LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    icon_path: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    display_sequence: int = ComponentDisplaySequenceAuto,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"></div>
+<h4 class="feishu-heading-4"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">OnlineWebviewComponent</code></strong></h4>
+<div class="feishu-text">       在线网页组件，继承 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">IconComponent</code>。点击后在 App 内通过 WebView 打开指定网页，并支持 Agent 与前端页面之间进行消息交互。</div>
+<div class="feishu-text">      <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Web</code> 页面发起的请求经 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">App </code>转发后会进入 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Agent </code>侧 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">callback</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">callback</code> 接收开发者自定义的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">JSON </code>兼容请求对象，并将返回结果同步回传给页面。若 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Agent </code>需要主动向页面发送消息，可调用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">component_manager.push_component_message(component, message)</code>，其中 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">message </code>应</div>
+<div class="feishu-text">  为开发者自定义的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">JSON </code>兼容对象。</div>
+<div class="feishu-text">        <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">App </code>会在 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">WebView </code>中注入 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">window.BoosterNativeBridge</code> 供页面调用。<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Web </code>页面可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">BoosterNativeBridge.sendMessageToAgent(req)</code>与 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Agent </code>通信，通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">registerPushCallback(callback) </code>接收 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Agent </code>主动推送的消息。</div>
+<div class="feishu-text"><strong>构造函数：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">OnlineWebviewComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    id: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    name: LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    icon_path: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    url: str,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    callback: Callable[[Any], Any] | None = None,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    orientation: ComponentOrientation = ...,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    shortcut_id: str = &quot;&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    display_sequence: int = ComponentDisplaySequenceAuto,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>参数说明：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">url</code>：在线页面地址。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">callback</code>：处理 WebView 请求消息的回调。请求和返回值均建议使用 JSON 兼容对象。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">orientation</code>：页面方向。</li>
+</ul>
+<div class="feishu-text"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ComponentOrientation</code></strong></div>
+<div class="feishu-text">Online WebView 方向枚举。</div>
+<div class="feishu-text"><strong>成员：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kAUTO</code>：自动选择显示方向。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kLANDSCAPE</code>：横屏显示。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kPORTAIT</code>：竖屏显示。</li>
+</ul>
+<div class="feishu-text"><strong>示例：</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">def webview_callback(request: object) -&gt; object:</span></span><span class="fc-code-line"><span class="fc-code-line-content">    if not isinstance(request, dict):</span></span><span class="fc-code-line"><span class="fc-code-line-content">        return {&quot;success&quot;: False, &quot;error&quot;: &quot;request must be a JSON object&quot;}</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    command = request.get(&quot;command&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">    if command == &quot;ping&quot;:</span></span><span class="fc-code-line"><span class="fc-code-line-content">        return {&quot;message&quot;: &quot;pong from agent&quot;}</span></span><span class="fc-code-line"><span class="fc-code-line-content">    if command == &quot;push_test&quot;:</span></span><span class="fc-code-line"><span class="fc-code-line-content">        self.component_manager.push_component_message(</span></span><span class="fc-code-line"><span class="fc-code-line-content">            self.online_webview_component,</span></span><span class="fc-code-line"><span class="fc-code-line-content">            {&quot;event&quot;: &quot;push_from_agent&quot;},</span></span><span class="fc-code-line"><span class="fc-code-line-content">        )</span></span><span class="fc-code-line"><span class="fc-code-line-content">        return {&quot;success&quot;: True}</span></span><span class="fc-code-line"><span class="fc-code-line-content">    return {&quot;success&quot;: False, &quot;error&quot;: f&quot;unknown command: {command}&quot;}</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.online_webview_component = OnlineWebviewComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;web&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocaleString(&quot;Web test&quot;, &quot;网页测试&quot;),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;res/web.png&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;www.xxxx.com&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    webview_callback,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    ComponentOrientation.kAUTO,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<pre class="fc-code-block feishu-code" data-language="javascript"><code class="language-javascript"><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">  const req = {</span></span><span class="fc-code-line"><span class="fc-code-line-content">    command: &quot;ping&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">  };</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">const res = await window.BoosterNativeBridge.<strong>sendMessageToAgent</strong>(req);</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<h3 class="feishu-heading-3">3.2 UI组件管理器</h3>
+<h4 class="feishu-heading-4">ComponentManager</h4>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ComponentM</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code> 负责组件的增删改查、Toast 推送以及组件消息推送。</div>
+<div class="feishu-text">可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase.component_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code> 访问。</div>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">add_component(component) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">添加单个组件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">add_components(components: Sequence[Component]) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">批量添加组件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_component(component_id) -&gt; Component | None</code></li>
+</ul>
+<div class="feishu-text">按组件 ID 查询组件，组件不存在时返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">None</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_components() -&gt; dict[str, Component]</code></li>
+</ul>
+<div class="feishu-text">获取 general section 下的组件映射。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">update_component(component) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">更新已注册组件。</div>
+<div class="feishu-text">该接口用于把组件状态变化同步到 App。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">remove_component(component) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">移除组件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">push_component_message(component, message) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">向指定组件推送消息。该接口主要用于 WebView 类组件的双向通信。</div>
+<div class="feishu-text">参数 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">message</code> 应为 JSON 兼容对象。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">publish_toast(message, position=ToastPosition.kCENTER, icon=ToastIcon.kNONE) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">向 App 推送 Toast。</div>
+<div class="feishu-text">示例：</div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">self.component_manager.publish_toast(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocaleString({&quot;en&quot;: &quot;Saved&quot;, &quot;zh&quot;: &quot;已保存&quot;}),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    ToastPosition.kCENTER,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    ToastIcon.kSUCCESS,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ToastIcon</code></strong></div>
+<div class="feishu-text">Toast 图标枚举：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kNONE</code>：不显示图标。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kSUCCESS</code>：显示成功图标。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kWARNING</code>：显示警告图标。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kERROR</code>：显示错误图标。</li>
+</ul>
+<div class="feishu-text"><strong><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ToastPosition</code></strong></div>
+<div class="feishu-text">Toast 位置枚举：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kCENTER</code>：显示在屏幕中间。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kBOTTOM</code>：显示在屏幕底部。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kTOP</code>：显示在屏幕顶部。</li>
+</ul>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r: ShortcutM</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code></li>
+</ul>
+<div class="feishu-text">快捷键管理器。</div>
+<h3 class="feishu-heading-3">3.3 UI组件状态页代理</h3>
+<h4 class="feishu-heading-4">ComponentStatePageProxy</h4>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ComponentStatePageProxy</code> 用于根据机器人状态自动切换页面，并自动管理页面内组件的显示与状态刷新。</div>
+<div class="feishu-text">可通过该类型实现以下逻辑：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">根据运行状态切换不同页面。</li>
+<li class="feishu-bullet">仅在激活页面中显示对应组件。</li>
+<li class="feishu-bullet">根据状态对象动态更新 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">StateIconComponent</code> / <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">DefaultStateIconComponent</code> 的状态值。</li>
+</ul>
+<div class="feishu-text">构造函数：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ComponentStatePageProxy(agent: AgentBase)</code></div>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">register_page(page_id, predicate) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">注册页面。</div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">predicate</code>回调签名：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Callable[[str, RobotStatesAggregation], bool]</code>。当<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">predicate</code>返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">True</code> 时，该页面被判定为激活页面。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">register_component(page_id, component, predicate) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">向页面注册组件，并提供组件状态谓词。</div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">predicate</code>回调签名：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Callable[[Component, RobotStatesAggregation], </code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">int]</code></div>
+<div class="feishu-text">返回值会作为组件默认状态。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">register_component(page_id, component) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">向页面注册组件，并使用默认状态谓词。</div>
+<div class="feishu-text">默认状态谓词始终返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">0</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">register_component(page_id, components: Sequence[Component]) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">向页面批量注册组件，并使用默认状态谓词。</div>
+<div class="feishu-text">默认状态谓词始终返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">0</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_component(page_id, component_id) -&gt; Component | None</code></li>
+</ul>
+<div class="feishu-text">按页面和组件 ID 查询组件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">说明：</li>
+<li class="feishu-bullet">组件不存在时返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">None</code>。</li>
+<li class="feishu-bullet">页面不存在时会抛异常。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">unregister_component(page_id, component_id) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">从页面注销组件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">force_update() -&gt; None</code></li>
+</ul>
+<div class="feishu-text">基于当前最新机器人状态，立即重新计算激活页面和组件状态。</div>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">active_page: str</code></li>
+</ul>
+<div class="feishu-text">当前激活页面 ID；没有激活页面时为空字符串。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">all_components: set[Component]</code></li>
+</ul>
+<div class="feishu-text">该代理管理的全部组件集合。</div>
+<div class="feishu-text"><strong>使用示例</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">from booster_agent_framework import (</span></span><span class="fc-code-line"><span class="fc-code-line-content">    ComponentStatePageProxy,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    DefaultStateIconComponent,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocaleString,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    RobotMode</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.page_proxy = ComponentStatePageProxy(self)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.page_proxy.register_page(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;Walking&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    lambda page_id, robot_state: robot_state.robot_states_.current_mode == RobotMode.WALKING</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.wave_component = DefaultStateIconComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;wave&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocaleString(&quot;Wave&quot;, &quot;挥手&quot;),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;res/wave.png&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    False,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    self.on_wave_click,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.page_proxy.register_component(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;Walking&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    self.wave_component,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>注意事项</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ComponentStatePageProxy</code> 应作为 Agent 实例成员长期持有，例如 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.page_proxy</code>。</li>
+<li class="feishu-bullet">该对象应与 Agent 生命周期保持一致，不应在局部函数中临时创建后立即失去引用。</li>
+<li class="feishu-bullet">页面谓词应设计为互斥，避免多个页面在同一时刻同时满足激活条件。</li>
+</ul>
+<h2 class="feishu-heading-2">参数系统</h2>
+<div class="feishu-text">参数系统依赖 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentFeatures.param_schema_path</code> 指定的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">schema.json</code> 文件。schema 用来描述 App 参数配置页的字段、展示文本、默认值和校验规则，也用于框架推断参数类型。</div>
+<div class="feishu-text">使用时注意以下行为：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">参数类型推断依赖 schema。</li>
+<li class="feishu-bullet">参数回调仅对 schema 中定义的参数生效。</li>
+<li class="feishu-bullet">使用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(name, value)</code> 写入参数时，框架会先根据当前参数定义推断类型。</li>
+</ul>
+<h3 class="feishu-heading-3"><strong>4.1 schema.json 配置</strong></h3>
+<div class="feishu-text">schema 顶层是一个 JSON 对象，包含国际化文本表和字段列表：</div>
+<pre class="fc-code-block feishu-code" data-language="json"><code class="language-json"><span class="fc-code-line"><span class="fc-code-line-content">{</span></span><span class="fc-code-line"><span class="fc-code-line-content">  &quot;lang&quot;: {</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;zh&quot;: {},</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;en&quot;: {}</span></span><span class="fc-code-line"><span class="fc-code-line-content">  },</span></span><span class="fc-code-line"><span class="fc-code-line-content">  &quot;fields&quot;: []</span></span><span class="fc-code-line"><span class="fc-code-line-content">}</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">lang</code>：多语言文本表。通常包含 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">zh</code> 和 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">en</code>，字段中的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">nameI18nKey</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">descriptionI18nKey</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">unitI18nKey</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">placeholderI18nKey</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">trueTextI18nKey</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">falseTextI18nKey</code> 会引用这里的 key。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fields</code>：参数配置页的字段数组，按数组顺序展示。除 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">divider</code> 外，每个字段都会通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">key</code> 对应一个 ROS 2 参数名。</li>
+</ul>
+<div class="feishu-text"><strong>通用字段属性</strong></div>
+<table class="feishu-table"><tbody><tr><td class="feishu-table-cell"><div class="feishu-text"><strong>属性</strong></div></td><td class="feishu-table-cell"><div class="feishu-text"><strong>是否必填</strong></div></td><td class="feishu-table-cell"><div class="feishu-text"><strong>说明</strong></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType</code></div></td><td class="feishu-table-cell"><div class="feishu-text">是</div></td><td class="feishu-table-cell"><div class="feishu-text">字段类型：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">boolean</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">string</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">integer</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">float</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">select</code> 或 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">divider</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">key</code></div></td><td class="feishu-table-cell"><div class="feishu-text">除 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">divider</code> 外是</div></td><td class="feishu-table-cell"><div class="feishu-text">ROS 2 参数名，也是代码读写参数时使用的名称</div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">nameI18nKey</code> / <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">name</code></div></td><td class="feishu-table-cell"><div class="feishu-text">建议</div></td><td class="feishu-table-cell"><div class="feishu-text">展示名称。优先使用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">nameI18nKey</code>，避免硬编码界面文案</div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">descriptionI18nKey</code> / <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">description</code></div></td><td class="feishu-table-cell"><div class="feishu-text">否</div></td><td class="feishu-table-cell"><div class="feishu-text">参数说明文案</div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code></div></td><td class="feishu-table-cell"><div class="feishu-text">否</div></td><td class="feishu-table-cell"><div class="feishu-text">默认值，类型必须和字段类型、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple</code> 匹配</div></td></tr></tbody></table>
+<div class="feishu-text"><strong>各字段类型的专有属性</strong></div>
+<table class="feishu-table"><tbody><tr><td class="feishu-table-cell"><div class="feishu-text"><strong>字段类型</strong></div></td><td class="feishu-table-cell"><div class="feishu-text"><strong>专有属性</strong></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">string</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">placeholderI18nKey</code> / <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">placeholder</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code> 是字符串</div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">integer</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">unitI18nKey</code> / <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">unit</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">lowerBound</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">upperBound</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">placeholder</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code> 是整数</div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">float</code></div></td><td class="feishu-table-cell"><div class="feishu-text">同 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">integer</code>，但 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code>、边界和选项值可以是浮点数</div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">boolean</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">trueTextI18nKey</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">falseTextI18nKey</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code> 是布尔值</div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">select</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType: &quot;integer&quot; | &quot;float&quot; | &quot;string&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">options</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">divider</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">nameI18nKey</code> / <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">name</code>，仅用于视觉分组，不创建参数</div></td></tr></tbody></table>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">select.options</code> 是选项数组，每个选项包含展示文案和实际写入参数的值：</div>
+<pre class="fc-code-block feishu-code" data-language="json"><code class="language-json"><span class="fc-code-line"><span class="fc-code-line-content">{ &quot;nameI18nKey&quot;: &quot;low&quot;, &quot;value&quot;: 1 }</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">select</code> 的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType</code> 决定 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">options[].value</code> 和 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code> 的值类型。<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple</code> 为 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">false</code> 或省略时，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code> 是单个值；<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple</code> 为 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">true</code> 时，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code> 必须是数组。</div>
+<div class="feishu-text"><strong>schema 到参数类型的映射</strong></div>
+<table class="feishu-table"><tbody><tr><td class="feishu-table-cell"><div class="feishu-text"><strong>schema 写法</strong></div></td><td class="feishu-table-cell"><div class="feishu-text"><strong>推断出的参数类型</strong></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;boolean&quot;</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">BOOL</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;integer&quot;</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">INT</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;float&quot;</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">FLOAT</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;string&quot;</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">STRING</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;select&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType: &quot;integer&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple: false</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_INT</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;select&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType: &quot;float&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple: false</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_FLOAT</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;select&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType: &quot;string&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple: false</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_STRING</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;select&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType: &quot;integer&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple: true</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_MULTI_INT</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;select&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType: &quot;float&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple: true</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_MULTI_FLOAT</code></div></td></tr><tr><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fieldType: &quot;select&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType: &quot;string&quot;</code>，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple: true</code></div></td><td class="feishu-table-cell"><div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_MULTI_STRING</code></div></td></tr></tbody></table>
+<div class="feishu-text"><strong>示例</strong></div>
+<pre class="fc-code-block feishu-code" data-language="json"><code class="language-json"><span class="fc-code-line"><span class="fc-code-line-content">{</span></span><span class="fc-code-line"><span class="fc-code-line-content">  &quot;lang&quot;: {</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;zh&quot;: {</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;basic&quot;: &quot;基本设置&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;enabled&quot;: &quot;启用功能&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;enabledDesc&quot;: &quot;是否启用此功能&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;on&quot;: &quot;开启&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;off&quot;: &quot;关闭&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;maxQuantity&quot;: &quot;最大数量&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;maxQuantityDesc&quot;: &quot;最大值100，最小值1&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;unitPiece&quot;: &quot;个&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;theme&quot;: &quot;主题&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;themeDesc&quot;: &quot;界面主题风格&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;selectLight&quot;: &quot;浅色&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;selectDark&quot;: &quot;深色&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    },</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;en&quot;: {</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;basic&quot;: &quot;Basic Config&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;enabled&quot;: &quot;Enable Feature&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;enabledDesc&quot;: &quot;Whether to enable this feature&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;on&quot;: &quot;On&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;off&quot;: &quot;Off&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;maxQuantity&quot;: &quot;Max Quantity&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;maxQuantityDesc&quot;: &quot;Max 100, min 1&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;unitPiece&quot;: &quot;pcs&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;theme&quot;: &quot;Theme&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;themeDesc&quot;: &quot;UI theme&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;selectLight&quot;: &quot;Light&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;selectDark&quot;: &quot;Dark&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    }</span></span><span class="fc-code-line"><span class="fc-code-line-content">  },</span></span><span class="fc-code-line"><span class="fc-code-line-content">  &quot;fields&quot;: [</span></span><span class="fc-code-line"><span class="fc-code-line-content">    {</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;fieldType&quot;: &quot;divider&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;nameI18nKey&quot;: &quot;basic&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">    },</span></span><span class="fc-code-line"><span class="fc-code-line-content">    {</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;fieldType&quot;: &quot;boolean&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;key&quot;: &quot;activated&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;nameI18nKey&quot;: &quot;enabled&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;descriptionI18nKey&quot;: &quot;enabledDesc&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;trueTextI18nKey&quot;: &quot;on&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;falseTextI18nKey&quot;: &quot;off&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;defaultValue&quot;: true</span></span><span class="fc-code-line"><span class="fc-code-line-content">    },</span></span><span class="fc-code-line"><span class="fc-code-line-content">    {</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;fieldType&quot;: &quot;integer&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;key&quot;: &quot;maxCount&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;nameI18nKey&quot;: &quot;maxQuantity&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;descriptionI18nKey&quot;: &quot;maxQuantityDesc&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;unitI18nKey&quot;: &quot;unitPiece&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;lowerBound&quot;: 1,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;upperBound&quot;: 100,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;defaultValue&quot;: 10</span></span><span class="fc-code-line"><span class="fc-code-line-content">    },</span></span><span class="fc-code-line"><span class="fc-code-line-content">    {</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;fieldType&quot;: &quot;select&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;key&quot;: &quot;theme&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;nameI18nKey&quot;: &quot;theme&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;descriptionI18nKey&quot;: &quot;themeDesc&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;valueType&quot;: &quot;string&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;multiple&quot;: false,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;defaultValue&quot;: &quot;light&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">      &quot;options&quot;: [</span></span><span class="fc-code-line"><span class="fc-code-line-content">        {</span></span><span class="fc-code-line"><span class="fc-code-line-content">          &quot;nameI18nKey&quot;: &quot;selectLight&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">          &quot;value&quot;: &quot;light&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">        },</span></span><span class="fc-code-line"><span class="fc-code-line-content">        {</span></span><span class="fc-code-line"><span class="fc-code-line-content">          &quot;nameI18nKey&quot;: &quot;selectDark&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">          &quot;value&quot;: &quot;dark&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">        }</span></span><span class="fc-code-line"><span class="fc-code-line-content">      ]</span></span><span class="fc-code-line"><span class="fc-code-line-content">    }</span></span><span class="fc-code-line"><span class="fc-code-line-content">  ]</span></span><span class="fc-code-line"><span class="fc-code-line-content">}</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>编写规则：</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">优先使用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">*I18nKey</code> 引用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">lang</code> 中的文案；只有临时或不需要多语言时才使用 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">name</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">description</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">unit</code>、<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">placeholder</code> 等硬编码字段。</li>
+<li class="feishu-bullet">数值类型建议按需配置 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">lowerBound</code> 和 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">upperBound</code>，框架会据此校验 App 输入。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">defaultValue</code> 必须和字段类型一致：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">boolean</code> 用布尔值，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">integer</code> / <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">float</code> 用数字，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">string</code> 用字符串，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">select</code> 按 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">valueType</code> 和 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">multiple</code> 决定单值或数组。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">divider</code> 只负责分组展示，不要配置 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">key</code>，也不能通过参数管理器读写。</li>
+<li class="feishu-bullet">代码中通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(name, value)</code> 写入时，<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">name</code> 必须对应 schema 中的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">key</code>，否则无法完成类型推断。</li>
+</ul>
+<h3 class="feishu-heading-3">4.2 基础类型</h3>
+<h4 class="feishu-heading-4">BoosterAgentParameterType</h4>
+<div class="feishu-text">参数类型枚举。</div>
+<div class="feishu-text">成员：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">BOOL</code>：布尔值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">INT</code>：整数值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">INT_ARRAY</code>：整数数组。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">FLOAT</code>：浮点数值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">FLOAT_ARRAY</code>：浮点数数组。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">STRING</code>：字符串值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">STRING_ARRAY</code>：字符串数组。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_INT</code>：整数枚举值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_FLOAT</code>：浮点数枚举值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_STRING</code>：字符串枚举值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_MULTI_INT</code>：多选整数枚举值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_MULTI_FLOAT</code>：多选浮点数枚举值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ENUM_MULTI_STRING</code>：多选字符串枚举值。</li>
+</ul>
+<h4 class="feishu-heading-4">BoosterAgentParameter</h4>
+<div class="feishu-text">表示单个参数值对象。</div>
+<div class="feishu-text"><strong>构造方式</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">基于 schema 推断类型</li>
+</ul>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">BoosterAgentParameter(name: str, value: Any)</code></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">该方式要求：</li>
+<li class="feishu-bullet">存在可用的 Agent 运行时。</li>
+<li class="feishu-bullet">参数名已在 schema 中声明。</li>
+</ul>
+<div class="feishu-text">否则会抛出 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ValueError</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">显式指定参数类型</li>
+</ul>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">BoosterAgentParameter(type: BoosterAgentParameterType, name: str, value: bool | int | float | str | list[int] | list[float] | list[str])</code></div>
+<div class="feishu-text"><strong>取值方法</strong></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">as_bool() -&gt; bool</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">as_int() -&gt; int</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">as_float() -&gt; float</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">as_string() -&gt; str</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">as_int_array() -&gt; list[int]</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">as_float_array() -&gt; list[float]</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">as_string_array() -&gt; list[str]</code></div>
+<div class="feishu-text"><strong>属性</strong></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">type</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">_</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">: BoosterAgentParameterType</code>：参数类型</div>
+<div class="feishu-text"><strong>字符串表示</strong></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">str(param)</code>：JSON 字符串表示。</div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">repr(param)</code>：调试用 JSON 字符串表示。</div>
+<h4 class="feishu-heading-4">BoosterAgentParameterEvent</h4>
+<div class="feishu-text">参数变更事件。</div>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">empty() -&gt; bool</code></li>
+</ul>
+<div class="feishu-text">是否没有新增或更新参数。</div>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">new_params: list[BoosterAgentParameter]</code>：本次事件中新声明/新增的参数列表。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">updated_params: list[BoosterAgentParameter]</code>：本次事件中值被修改的已有参数列表。</li>
+</ul>
+<h4 class="feishu-heading-4">SetParametersResult</h4>
+<div class="feishu-text">参数设置结果。</div>
+<div class="feishu-text">属性：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">successful: bool</code>：参数是否设置成功，true表示修改成功，false表示修改失败；</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">reason: str</code>：参数设置结果的说明，主要面向日志输出和界面提示，比如&#039;success&#039;，&#039;not change&#039;或具体的校验错误信息。</li>
+</ul>
+<h3 class="feishu-heading-3">4.3 参数管理器</h3>
+<h4 class="feishu-heading-4">BoosterAgentParameterManager</h4>
+<div class="feishu-text">参数管理器。</div>
+<div class="feishu-text">可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase.parameter_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code> 访问。</div>
+<div class="feishu-text"><strong>回调注册</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">add_parameter_callback(parameter_name, callback) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">监听单个参数变化。</div>
+<div class="feishu-text">回调签名：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Callable[[BoosterAgentParameter], None]</code></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">add_parameter_event_callback(callback) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">监听参数事件集合。</div>
+<div class="feishu-text">回调签名：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">Callable[[BoosterAgentParameterEvent], None]</code></div>
+<div class="feishu-text"><strong>参数读取</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_parameter(parameter_name) -&gt; BoosterAgentParameter</code></li>
+</ul>
+<div class="feishu-text">按名称获取参数。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">异常：</li>
+</ul>
+<div class="feishu-text">参数不存在时抛 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ValueError</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_parameters(keys: list[str] = []) -&gt; list[BoosterAgentParameter]</code></li>
+</ul>
+<div class="feishu-text">批量获取参数。</div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">keys=[]</code> 表示获取全部参数。</div>
+<div class="feishu-text">获取失败时抛 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ValueError</code>。</div>
+<div class="feishu-text"><strong>参数写入</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">set_parameter(param: BoosterAgentParameter) -&gt; SetParametersResult</code></li>
+</ul>
+<div class="feishu-text">以参数对象形式写入单个参数。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">set_parameter(param: tuple) -&gt; SetParametersResult</code></li>
+</ul>
+<div class="feishu-text">以元组形式写入单个参数。</div>
+<div class="feishu-text">支持的元组形式：</div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(BoosterAgentParameterType, name, value)</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(name, value)</code></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">set_parameters(params: list[BoosterAgentParameter]) -&gt; list[SetParametersResult]</code></li>
+</ul>
+<div class="feishu-text">批量写入参数对象。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">set_parameters(params: list[tuple]) -&gt; list[SetParametersResult]</code></li>
+</ul>
+<div class="feishu-text">批量写入元组参数。</div>
+<div class="feishu-text">支持的元组形式：</div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(BoosterAgentParameterType, name, value)</code></div>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">(name, value)</code></div>
+<div class="feishu-text"><strong>写入示例</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">示例 1：显式类型写入</li>
+</ul>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">from booster_agent_framework import BoosterAgentParameter, BoosterAgentParameterType</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">result = self.parameter_manager.set_parameter(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    BoosterAgentParameter(BoosterAgentParameterType.INT, &quot;maxCount&quot;, 10)</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">示例 2：基于 schema 推断写入</li>
+</ul>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">result = self.parameter_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r.set_parameter((&quot;maxCount&quot;, 10))</code></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">示例 3：批量写入</li>
+</ul>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">results = self.parameter_manager.set_parameters([</span></span><span class="fc-code-line"><span class="fc-code-line-content">    (&quot;maxCount&quot;, 100),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    (&quot;scale&quot;, 0.5),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    (&quot;tags&quot;, [&quot;tag1&quot;, &quot;tag2&quot;]),</span></span><span class="fc-code-line"><span class="fc-code-line-content">])</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">for result in results:</span></span><span class="fc-code-line"><span class="fc-code-line-content">    if not result.successful:</span></span><span class="fc-code-line"><span class="fc-code-line-content">        self.logger.warn(result.reason)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>说明</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">set_parameters([])</code> 会抛 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">TypeError</code>。</li>
+<li class="feishu-bullet">使用元组写入时，会对参数结构和基础类型做检查；参数元组长度不合法或类型不匹配时会抛 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">TypeError</code>。</li>
+</ul>
+<h4 class="feishu-heading-4"></h4>
+<h2 class="feishu-heading-2">手柄与快捷键</h2>
+<h3 class="feishu-heading-3">5.1 基础类型</h3>
+<h4 class="feishu-heading-4">JoystickEvent</h4>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">JoystickEvent</code> 表示一个手柄事件。</div>
+<div class="feishu-text"><strong>构造方式</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">JoystickEvent()</span></span><span class="fc-code-line"><span class="fc-code-line-content">JoystickEvent(event_type: JoystickEventType, key_set: int)</span></span><span class="fc-code-line"><span class="fc-code-line-content">JoystickEvent(event_type: JoystickEventType, key_set: int, axis_lx: float, axis_ly: float, axis_rx: float, axis_ry: float)</span></span><span class="fc-code-line"><span class="fc-code-line-content">JoystickEvent(event_type: JoystickEventType, keys: list[str])</span></span><span class="fc-code-line"><span class="fc-code-line-content">JoystickEvent(event_type: JoystickEventType, keys: list[JoystickKey])</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text">说明：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">JoystickEvent()</code> 创建空事件。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">JoystickEvent(event_type, key_set)</code> 适用于已编码好的按键位图。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">JoystickEvent(event_type, keys)</code> 适用于直接按按键列表构造组合键。</li>
+<li class="feishu-bullet">带摇杆轴参数的重载可用于表达包含轴值的事件。</li>
+</ul>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">has_key(key: JoystickKey) -&gt; bool</code></li>
+</ul>
+<div class="feishu-text">判断当前事件是否包含指定按键。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">is_none() -&gt; bool</code></li>
+</ul>
+<div class="feishu-text">判断当前事件是否为空事件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">is_valid(key_num: int) -&gt; bool</code></li>
+</ul>
+<div class="feishu-text">校验当前快捷键组合是否有效。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">参数：</li>
+</ul>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">key_num: int</code>，期望的按键数量。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">to_string() -&gt; str</code></li>
+</ul>
+<div class="feishu-text">将事件转换为字符串表示。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">to_string_list() -&gt; list[str]</code></li>
+</ul>
+<div class="feishu-text">将事件转换为按键字符串列表。</div>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">axis_lx_: float</code>：左摇杆 X 轴值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">axis_ly_: float</code>：左摇杆 Y 轴值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">axis_rx_: float</code>：右摇杆 X 轴值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">axis_ry_: float</code>：右摇杆 Y 轴值。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">event_type_: JoystickEventType</code>：事件类型。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">key_set_: int</code>：按键位图编码。</li>
+</ul>
+<h4 class="feishu-heading-4">JoystickEventType</h4>
+<div class="feishu-text">手柄事件类型枚举。</div>
+<div class="feishu-text">成员：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kNONE</code>：无事件。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kAXIS</code>：摇杆或轴值变化事件。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT</code>：方向键位置变化事件。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kBUTTON_DOWN</code>：按键按下事件。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kBUTTON_UP</code>：按键抬起事件。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kREMOVE</code>：输入设备移除事件。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kBUTTON_DOWN_OR_HAT</code>：按键按下或方向键事件。</li>
+</ul>
+<h4 class="feishu-heading-4">JoystickKey</h4>
+<div class="feishu-text">手柄按键枚举。</div>
+<div class="feishu-text">成员：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kNONE</code>：无按键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kA</code>：A 键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kB</code>：B 键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kX</code>：X 键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kY</code>：Y 键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kLB</code>：左肩键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kRB</code>：右肩键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kLT</code>：左扳机键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kRT</code>：右扳机键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kLS</code>：左摇杆按压。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kRS</code>：右摇杆按压。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_CENTER</code>：方向键居中。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_UP</code>：方向键上。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_DOWN</code>：方向键下。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_LEFT</code>：方向键左。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_RIGHT</code>：方向键右。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_LEFT_UP</code>：方向键左上。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_LEFT_DOWN</code>：方向键左下。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_RIGHT_UP</code>：方向键右上。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kHAT_RIGHT_DOWN</code>：方向键右下。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kBACK</code>：Back 键。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">kSTART</code>：Start 键。</li>
+</ul>
+<h4 class="feishu-heading-4">ShortcutInfo</h4>
+<div class="feishu-text">快捷键信息结构。</div>
+<div class="feishu-text">构造函数：</div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">ShortcutInfo()</span></span><span class="fc-code-line"><span class="fc-code-line-content">ShortcutInfo(id: str, shortcut: JoystickEvent, locale_name: LocaleString)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text">属性：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">id: str</code>：快捷键的唯一标识符。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut: JoystickEvent</code>：触发该快捷键的手柄事件定义。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">locale_name: LocaleString</code>：快捷键的显示名称。</li>
+</ul>
+<h3 class="feishu-heading-3">5.2 快捷键管理器</h3>
+<h4 class="feishu-heading-4">ShortcutManager</h4>
+<div class="feishu-text">快捷键管理器。</div>
+<div class="feishu-text">可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase.component_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r.shortcut_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code> 访问。</div>
+<div class="feishu-text">Agent需要使用的快捷键信息在 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">agent.toml</code> 中定义。每个快捷键条目通常包含以下字段：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">id</code>：快捷键唯一标识。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut</code>：按键组合。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">locale_name</code>：快捷键显示名称。</li>
+</ul>
+<div class="feishu-text">组件构造函数中的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut_id</code> 会引用这里定义的 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">id</code>。运行时可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ShortcutM</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code> 查询这些快捷键定义。</div>
+<div class="feishu-text">示例：</div>
+<pre class="fc-code-block feishu-code" data-language="toml"><code class="language-toml"><span class="fc-code-line"><span class="fc-code-line-content">[component_shortcuts]</span></span><span class="fc-code-line"><span class="fc-code-line-content">version = &quot;1.0&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">[[component_shortcuts.shortcut_list]]</span></span><span class="fc-code-line"><span class="fc-code-line-content">id = &quot;wave&quot;</span></span><span class="fc-code-line"><span class="fc-code-line-content">shortcut = [&quot;A&quot;]</span></span><span class="fc-code-line"><span class="fc-code-line-content">locale_name = { en = &quot;Wave&quot;, zh = &quot;挥手&quot; }</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">find_shortcut(shortcut) -&gt; ShortcutInfo | None</code></li>
+</ul>
+<div class="feishu-text">按手柄事件查找快捷键信息。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">参数：</li>
+</ul>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut: JoystickEvent</code></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">说明：</li>
+</ul>
+<div class="feishu-text">未找到对应快捷键时返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">None</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_shortcut_by_id(id) -&gt; ShortcutInfo | None</code></li>
+</ul>
+<div class="feishu-text">按快捷键 ID 查找快捷键信息。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">参数：</li>
+</ul>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">id: str</code></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">说明：</li>
+</ul>
+<div class="feishu-text">未找到对应快捷键时返回 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">None</code>。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">remove_shortcuts_by_id(shortcut_ids) -&gt; int</code></li>
+</ul>
+<div class="feishu-text">按 ID 批量移除快捷键，返回成功移除的数量。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">参数：</li>
+</ul>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut_ids: list[str]</code></div>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">shortcut_list: list[ShortcutInfo]</code></li>
+<li class="feishu-bullet">当前快捷键列表。</li>
+</ul>
+<div class="feishu-text"><strong>使用示例</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">shortcut_info = self.component_manager.shortcut_manager.get_shortcut_by_id(&quot;wave&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">if shortcut_info is not None:</span></span><span class="fc-code-line"><span class="fc-code-line-content">    self.logger.info(shortcut_info.shortcut.to_string())</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text">快捷键绑定示例：</div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">wave_component = DefaultStateIconComponent(</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;waveIcon&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    LocaleString(&quot;Wave&quot;, &quot;挥手&quot;),</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;res/wave.png&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    False,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    self.on_wave_click,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;wave&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text">其中 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">&quot;wave&quot;</code> 为在 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">agent.toml</code> 中定义的快捷键 ID。</div>
+<h2 class="feishu-heading-2">机器人状态</h2>
+<h3 class="feishu-heading-3">6.1 RobotStatesAggregation</h3>
+<div class="feishu-text">机器人状态集合。</div>
+<div class="feishu-text">可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase.robot_states</code> 访问，也可在机器人状态回调中获取。</div>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">to_string() -&gt; str</code></li>
+<li class="feishu-bullet">返回当前机器人状态集合的字符串表示。</li>
+</ul>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">robot_states_: RobotStatesMsg</code></li>
+<li class="feishu-bullet">机器人运行主运行状态消息。</li>
+</ul>
+<h3 class="feishu-heading-3">6.2 RobotStatesMsg</h3>
+<div class="feishu-text">机器人核心状态对象。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">current_mode: int</code> 当前机器人模式： </li>
+<li class="feishu-bullet">0 damping 阻尼模式</li>
+<li class="feishu-bullet">1 prepare 准备模式</li>
+<li class="feishu-bullet">2 walking 行走模式</li>
+<li class="feishu-bullet">3 custom 自定义模式</li>
+<li class="feishu-bullet">4 soccer 足球模式</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">current_body_control: int</code> 当前机体控制状态，参考：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">booster_robotics_sdk_python.BodyControl</code>。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">current_actions: list[int]</code> 当前正在执行的动作 ID 列表，动作 ID 参考：<code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">booster_robotics_sdk_python.Action</code>。</li>
+</ul>
+<h3 class="feishu-heading-3">6.3 FallDownState</h3>
+<div class="feishu-text">跌倒状态对象。</div>
+<div class="feishu-text">可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">self.robot_states.fall_down_state_</code> 访问。</div>
+<div class="feishu-text">属性：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fall_down_state: FallDownStateType</code> 当前跌倒状态，例如 read、falling、fallen、getting up。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">is_recovery_available: bool</code> 当前是否允许执行恢复动作，true表示当前允许执行恢复动作，false表示当前不具备恢复条件，不可使用恢复动作。</li>
+</ul>
+<h3 class="feishu-heading-3">6.4 FallDownStateType</h3>
+<div class="feishu-text">跌倒状态枚举。</div>
+<div class="feishu-text">成员：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">UNKNOWN</code>：状态未知。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">IS_READY</code>：当前未跌倒，可正常恢复或继续运行。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">IS_FALLING</code>：正在跌倒。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">HAS_FALLEN</code>：已经跌倒。</li>
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">IS_GETTING_UP</code>：正在起身。</li>
+</ul>
+<h2 class="feishu-heading-2">存储管理</h2>
+<h3 class="feishu-heading-3">7.1 StorageManager</h3>
+<div class="feishu-text"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">StorageM</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code> 用于读写 Agent 独立存储目录下的文件。</div>
+<div class="feishu-text">可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase.storage_m</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">ana</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">g</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">e</code><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">r</code> 访问。</div>
+<div class="feishu-text"><strong>使用约束</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet">所有文件和目录参数都必须使用相对路径。</li>
+<li class="feishu-bullet">绝对路径会被拒绝。</li>
+<li class="feishu-bullet">路径解析后如果逃逸出 Agent 独立存储目录会被拒绝，例如包含越界父目录的路径。</li>
+</ul>
+<div class="feishu-text"><strong>静态方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">generate_storage_path_string(relative_path, is_public=False) -&gt; str</code></li>
+</ul>
+<div class="feishu-text">将相对路径编码为存储路径字符串（存储路径用于APP侧获取按钮图标等资源）。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">parse_storage_path_string(path) -&gt; os.PathLike</code></li>
+</ul>
+<div class="feishu-text">将存储路径字符串解析回相对路径对象。</div>
+<div class="feishu-text"><strong>文件操作方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">copy_file(src, dst) -&gt; bool</code></li>
+</ul>
+<div class="feishu-text">复制文件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">file_exists(relative_path) -&gt; bool</code></li>
+</ul>
+<div class="feishu-text">判断文件是否存在。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">read_text_file(relative_path) -&gt; str</code></li>
+</ul>
+<div class="feishu-text">读取文本文件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">write_text_file(relative_path, content) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">写入文本文件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">read_binary_file(relative_path) -&gt; bytes</code></li>
+</ul>
+<div class="feishu-text">读取二进制文件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">write_binary_file(relative_path, data: bytes) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">写入二进制文件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">remove_file(relative_path) -&gt; bool</code></li>
+</ul>
+<div class="feishu-text">删除文件。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">remove_folder(relative_path) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">递归删除目录。</div>
+<div class="feishu-text"><strong>属性</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">node_config_path: os.PathLike</code></li>
+<li class="feishu-bullet">当前 Agent 的配置目录根路径。</li>
+</ul>
+<div class="feishu-text"><strong>示例</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">from pathlib import Path</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">result_path = Path(&quot;cache/result.txt&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">data_path = Path(&quot;cache/data.bin&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.storage_manager.write_text_file(result_path, &quot;ok&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">text = self.storage_manager.read_text_file(result_path)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span><span class="fc-code-line"><span class="fc-code-line-content">self.storage_manager.write_binary_file(data_path, b&quot;\x01\x02\x03\xff&quot;)</span></span><span class="fc-code-line"><span class="fc-code-line-content">data = self.storage_manager.read_binary_file(data_path)</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<h2 class="feishu-heading-2">本地化与日志</h2>
+<h3 class="feishu-heading-3">8.1 LocaleString</h3>
+<div class="feishu-text">多语言字符串类型。</div>
+<div class="feishu-text"><strong>构造方式</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">LocaleString()</span></span><span class="fc-code-line"><span class="fc-code-line-content">LocaleString(default_string: str)</span></span><span class="fc-code-line"><span class="fc-code-line-content">LocaleString(en: str, zh: str)</span></span><span class="fc-code-line"><span class="fc-code-line-content">LocaleString(json_config: Any)</span></span><span class="fc-code-line"><span class="fc-code-line-content">LocaleString(translations: dict[str, str])</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<div class="feishu-text"><strong>方法</strong></div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">add_translation(lang, text) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">添加或更新单个语言版本。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_string(lang) -&gt; str</code></li>
+</ul>
+<div class="feishu-text">获取指定语言文本。若目标语言不存在，则回退到默认语言文本。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">size() -&gt; int</code></li>
+</ul>
+<div class="feishu-text">返回翻译条目数量。</div>
+<div class="feishu-text"><strong>示例</strong></div>
+<pre class="fc-code-block feishu-code" data-language="python"><code class="language-python"><span class="fc-code-line"><span class="fc-code-line-content">text = LocaleString({</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;en&quot;: &quot;Start&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">    &quot;zh&quot;: &quot;开始&quot;,</span></span><span class="fc-code-line"><span class="fc-code-line-content">})</span></span><span class="fc-code-line"><span class="fc-code-line-content">&#8203;</span></span></code></pre>
+<h3 class="feishu-heading-3">8.2 Logger</h3>
+<div class="feishu-text">日志对象。</div>
+<div class="feishu-text">可通过 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">AgentBase.logger</code> 访问。目前提供5个日志等级，用于描述不同严重程度的运行信息和异常情况。</div>
+<div class="feishu-text">方法：</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">debug(msg: str) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">调试级日志，用于输出开发和排障时需要的详细诊断信息，例如内部状态、执行路径、临时调试信息等。通常信息量较大，不适合作为常规运行日志的主要内容。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">info(msg: str) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">信息级日志，用于记录系统正常运行过程中的关键事件，例如初始化完成、状态切换、主要流程开始或结束等。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">warn(msg: str) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">警告级日志，表示出现了异常但系统仍可继续运行，通常意味着当前走了降级逻辑、回退路径，或某项能力暂时不可用。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">error(msg: str) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">错误级日志，表示某项操作或调用已经失败，需要关注和排查，但进程本身不一定立即退出。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">fatal(msg: str) -&gt; None</code></li>
+</ul>
+<div class="feishu-text">致命级日志，表示严重故障或接近不可恢复的异常，通常会显著影响 agent 的正确运行，需要立即处理。</div>
+<h2 class="feishu-heading-2">模块级函数</h2>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_agent_config() -&gt; AgentConfig</code></li>
+</ul>
+<div class="feishu-text">读取 Agent 配置。</div>
+<ul class="feishu-bullet-list">
+<li class="feishu-bullet"><code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">get_sys_api_level() -&gt; int</code></li>
+</ul>
+<div class="feishu-text">获取当前系统 API Level。</div>
+<div class="feishu-text">API Level：系统能力的版本标识。数值与固件版本对应，格式规则为 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">主版本 × 10000 + 次版本 × 100 + 修订版本</code>（如 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">10601</code> 对应固件 <code style="background-color: #f6f8fa; padding: 2px 4px; border-radius: 3px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">1.6.1</code>）。开发者可通过查询该值判断当前运行环境可用的 API 范围。</div>
+    </div>
+  </div>
+</body>
+</html>
