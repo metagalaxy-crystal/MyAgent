@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booster机器人足球策略文档 v1.4</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #2c3e50; font-size: 16px; background: #f7f8fa; }
+    .document-container { max-width: 900px; margin: 0 auto; padding: 20px; background: #fff; }
+    .document-header { border-bottom: 2px solid #336df4; padding-bottom: 15px; margin-bottom: 30px; }
+    .document-title { margin: 0 0 5px 0; font-size: 32px; font-weight: 600; color: #2c3e50; }
+    .document-version { color: #336df4; font-size: 18px; font-weight: 500; }
+    .document-date { color: #667085; font-size: 14px; margin-top: 5px; }
+    .document-content { font-size: 16px; line-height: 1.7; color: #2c3e50; }
+    .document-content h2 { font-size: 24px; margin-top: 30px; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid #e0e0e0; color: #2c3e50; }
+    .document-content h3 { font-size: 20px; margin-top: 20px; margin-bottom: 10px; color: #2c3e50; }
+    .document-content h4 { font-size: 18px; margin-top: 16px; margin-bottom: 8px; color: #2c3e50; }
+    .document-content p { margin: 12px 0; }
+    .document-content ul, .document-content ol { margin: 12px 0; padding-left: 24px; }
+    .document-content li { margin: 6px 0; }
+    .document-content code { background: #f4f6f8; padding: 4px 8px; font-family: "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace; font-size: 14px; color: #e74c3c; border-radius: 4px; }
+    .document-content pre { background: #f4f6f8; color: #2c3e50; padding: 20px; border: 1px solid #e0e0e0; overflow-x: auto; margin: 20px 0; border-radius: 6px; }
+    .document-content pre code { background: none; padding: 0; color: #2c3e50; border-radius: 0; }
+    .document-content table { margin: 20px 0; border-collapse: collapse; width: 100%; border: 1px solid #e0e0e0; }
+    .document-content th, .document-content td { border: 1px solid #e0e0e0; padding: 12px 15px; text-align: left; }
+    .document-content th { background: #f8f9fa; color: #2c3e50; font-weight: 600; }
+    .document-content tr:nth-child(even) { background-color: #f8f9fa; }
+    .callout { border-left: 3px solid #3370ff; background: #f5f7fa; border-radius: 4px; padding: 10px 14px; margin: 12px 0; }
+    .warning { border-left-color: #e74c3c; background: #fef5f5; }
+    .success { border-left-color: #27ae60; background: #f0fdf4; }
+    .version-badge { display: inline-block; background: #336df4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 14px; font-weight: 500; }
+    .flow-chart { background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #e0e0e0; margin: 20px 0; }
+    .flow-step { background: #fff; padding: 15px; margin: 10px 0; border-radius: 6px; border-left: 4px solid #336df4; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .flow-step-number { display: inline-block; background: #336df4; color: white; width: 24px; height: 24px; border-radius: 50%; text-align: center; line-height: 24px; font-size: 14px; font-weight: 600; margin-right: 10px; }
+    .flow-arrow { text-align: center; color: #999; font-size: 20px; margin: 5px 0; }
+    .container-box { background: #e8f4fd; padding: 15px; border-radius: 6px; border: 1px solid #b3d9f5; margin: 10px 0; }
+    .container-title { font-weight: 600; color: #1e5a99; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="document-container">
+    <div class="document-header">
+      <h1 class="document-title">Booster机器人足球策略文档</h1>
+      <span class="version-badge">版本 v1.4</span>
+      <div class="document-date">创建日期：2026年7月12日</div>
+    </div>
+
+    <div class="document-content">
+      <h2>一、策略概述</h2>
+      <p>本策略文档基于Booster Agent Framework Python API开发，适用于机器人3v3足球仿真赛。策略采用 <strong>Playbook → Role → Command</strong> 三层架构，基于 <strong>Behavior Tree</strong> 执行引擎实现高频决策控制。</p>
+
+      <h3>1.1 核心设计理念</h3>
+      <ul>
+        <li><strong>实时感知与决策</strong>：每帧持续接收比赛信息，计算策略后下达指令给机器人</li>
+        <li><strong>角色动态分配</strong>：基于球位置、球员位置等因素动态分配Chaser、Supporter、Goalkeeper角色</li>
+        <li><strong>攻守平衡</strong>：场上只有一名主动进攻球员(Chaser)，其余球员负责接应和防守</li>
+        <li><strong>分层移动控制</strong>：路径绕行 + 行走控制 + 转向避让三层避障策略</li>
+      </ul>
+
+      <h3>1.2 代码目录结构</h3>
+      <pre>
+src/
+├── main.py                          # 进程入口 + Agent 生命周期
+├── runtime.py                       # 控制循环装配层 (SoccerTeamRuntime)
+│
+├── behavior_tree/                   # 行为树框架
+│   ├── blackboard.py                # 黑板 Key 定义 + BlackboardClient 包装
+│   ├── tree.py                      # TeamStrategyTree 顶层装配
+│   ├── ready_subtree.py             # READY 阶段子树
+│   ├── safety_subtree.py            # SafetyGuards + SafetyOverrides
+│   ├── play_subtree.py              # PLAY 子树 + 角色分支创建
+│   └── nodes/
+│       ├── data.py                  # 数据层叶节点
+│       ├── conditions.py            # 条件叶节点
+│       └── actions.py               # 动作叶节点
+│
+├── play/                            # PLAY 阶段策略
+│   ├── playbook.py                  # Playbook 基类 + DefaultPlaybook + RoleAssignment
+│   ├── role.py                      # RoleStrategy 基类 + IsRole + RoleRegistry
+│   ├── default_roles.py             # Chaser/Supporter/Goalkeeper 默认角色
+│   ├── nodes.py                     # AssignRoles/KickAction/MoveToTarget
+│   └── registry.py                  # PlaybookRegistry
+│
+├── soccer_framework/                # 环境适配层
+│   ├── types.py                     # 核心数据类型
+│   ├── config.py                    # SoccerConfig + SoccerStrategyTuning
+│   ├── game_state.py                # GameController JSON 解析
+│   ├── game_controller.py           # ROS GameController topic 适配器
+│   ├── ros_truth.py                 # RosTruthProvider (ROS 真值订阅)
+│   ├── robot.py                     # RobotClient + TeamRobotManager
+│   └── telemetry.py                 # 结构化日志（已修复目录自动创建）
+│
+└── tactics/                         # 战术工具库
+    ├── geometry.py                  # 坐标变换
+    ├── motion.py                    # MotionController (避障+行走+踢球)
+    ├── navigation.py                # Obstacle/ObstacleCollector
+    ├── kick_hysteresis.py           # KickHysteresis 迟滞模型
+    ├── ready_stance.py              # READY 阶段站位计算
+    └── targeting/
+        ├── predicates.py            # 场地谓词 + ball_claim_score 抢球评分
+        ├── attack.py                # 踢球决策链 (传球/射门/带球/清球)
+        ├── support.py               # 支援站位 + 队友间距推开
+        ├── recovery.py              # 边线/底线恢复目标
+        └── restart.py               # 对方重启避让目标</pre>
+
+      <h2>二、完整开发流程</h2>
+
+      <div class="callout">
+        <p><strong>重要修正：</strong>之前版本错误地描述了运行流程。实际流程是：agent-dev 容器负责编译构建生成 .agent 文件，然后上传到 niwdx-k1 容器中运行。策略代码和日志都在 niwdx-k1 容器中。</p>
+      </div>
+
+      <div class="flow-chart">
+        <div class="flow-step">
+          <span class="flow-step-number">1</span><strong>代码修改</strong><br>
+          在本地 IDE 中修改策略代码，文件路径：<code>C:\Users\junsheng\BoosterStudioProjects\MyAgent\src\</code>
+        </div>
+        <div class="flow-arrow">↓ 自动同步</div>
+        <div class="flow-step">
+          <span class="flow-step-number">2</span><strong>代码同步到 agent-dev</strong><br>
+          Booster Studio 自动将代码同步到 agent-dev 容器，容器内路径：<code>/workspace/src/1c17ac4d21b1c138055c210dc3d5d377/src/</code>
+        </div>
+        <div class="flow-arrow">↓ 编译构建</div>
+        <div class="flow-step">
+          <span class="flow-step-number">3</span><strong>编译构建生成 .agent 文件</strong><br>
+          agent-dev 容器将 Python 代码打包成 .agent 文件：<code>com.example.myagent-1.1.0.agent</code>
+        </div>
+        <div class="flow-arrow">↓ 文件上传</div>
+        <div class="flow-step">
+          <span class="flow-step-number">4</span><strong>.agent 文件上传到 niwdx-k1</strong><br>
+          打包后的 .agent 文件被上传到 niwdx-k1 容器的 <code>/tmp/</code> 目录
+        </div>
+        <div class="flow-arrow">↓ 启动运行</div>
+        <div class="flow-step">
+          <span class="flow-step-number">5</span><strong>启动仿真</strong><br>
+          在 Booster Studio 中点击"运行"或"调试"按钮，niwdx-k1 容器通过 <code>pyagent_x86_64</code> 进程加载并执行 .agent 文件
+        </div>
+        <div class="flow-arrow">↓ 日志输出</div>
+        <div class="flow-step">
+          <span class="flow-step-number">6</span><strong>日志输出</strong><br>
+          策略运行日志输出到 <strong>niwdx-k1 容器</strong> 的：<code>/tmp/booster_agent/soccer_logs/{run_id}/</code>
+        </div>
+        <div class="flow-arrow">↓ 查看画面</div>
+        <div class="flow-step">
+          <span class="flow-step-number">7</span><strong>查看仿真画面</strong><br>
+          通过浏览器访问：<code>http://localhost:32788</code> 或 Booster Studio 内置浏览器
+        </div>
+        <div class="flow-arrow">↓ 收集日志</div>
+        <div class="flow-step">
+          <span class="flow-step-number">8</span><strong>收集日志</strong><br>
+          使用 <code>docker cp</code> 从 niwdx-k1 容器将日志复制到本地
+        </div>
+        <div class="flow-arrow">↓ 分析优化</div>
+        <div class="flow-step">
+          <span class="flow-step-number">9</span><strong>策略分析与优化</strong><br>
+          分析日志数据，提供优化建议，修改策略代码
+        </div>
+        <div class="flow-arrow">↓ 循环迭代</div>
+        <div class="flow-step">
+          <span class="flow-step-number">10</span><strong>重新测试</strong><br>
+          回到步骤1，继续优化迭代
+        </div>
+      </div>
+
+      <h3>2.1 容器职责分工</h3>
+
+      <div class="container-box">
+        <div class="container-title">agent-dev 容器（编译构建）</div>
+        <ul>
+          <li><strong>代码同步</strong>：接收从本地同步过来的 Python 源码</li>
+          <li><strong>编译构建</strong>：将 Python 代码打包成 .agent 文件</li>
+          <li><strong>构建缓存</strong>：<code>/tmp/booster_agent_build_cache/</code> 目录存储构建产物</li>
+          <li><strong>注意</strong>：策略代码不在此容器中运行！</li>
+        </ul>
+      </div>
+
+      <div class="container-box">
+        <div class="container-title">niwdx-k1 容器（仿真运行）</div>
+        <ul>
+          <li><strong>仿真环境</strong>：运行虚拟机器人物理仿真</li>
+          <li><strong>加载运行</strong>：加载 .agent 文件并执行策略代码</li>
+          <li><strong>进程管理</strong>：通过 ROS2 启动 <code>pyagent_x86_64</code> 进程运行策略</li>
+          <li><strong>日志输出</strong>：策略日志输出到此容器的 <code>/tmp/booster_agent/soccer_logs/</code></li>
+        </ul>
+      </div>
+
+      <h3>2.2 关键文件位置</h3>
+      <table>
+        <tr><th>文件</th><th>容器</th><th>路径</th><th>说明</th></tr>
+        <tr><td>策略源码</td><td>agent-dev</td><td><code>/workspace/src/1c17ac4d21b1c138055c210dc3d5d377/src/</code></td><td>同步后的 Python 源码</td></tr>
+        <tr><td>.agent 文件</td><td>niwdx-k1</td><td><code>/tmp/com.example.myagent-1.1.0.agent</code></td><td>打包后的策略代码</td></tr>
+        <tr><td>策略进程</td><td>niwdx-k1</td><td><code>pyagent_x86_64</code></td><td>加载和执行 .agent 文件的进程</td></tr>
+        <tr><td>策略日志</td><td>niwdx-k1</td><td><code>/tmp/booster_agent/soccer_logs/{run_id}/</code></td><td>结构化日志输出目录</td></tr>
+        <tr><td>ROS2日志</td><td>niwdx-k1</td><td><code>/tmp/booster_agent/com.boosterobotics.default/ros_logs/</code></td><td>系统日志</td></tr>
+      </table>
+
+      <h3>2.3 Docker容器端口映射</h3>
+      <table>
+        <tr><th>容器名称</th><th>容器端口</th><th>宿主机端口</th><th>用途</th></tr>
+        <tr><td>niwdx-k1</td><td>22</td><td>32784</td><td>SSH连接</td></tr>
+        <tr><td>niwdx-k1</td><td>3838</td><td>32770</td><td>UDP通信</td></tr>
+        <tr><td>niwdx-k1</td><td>6868</td><td>32785</td><td>相机流</td></tr>
+        <tr><td>niwdx-k1</td><td>8765</td><td>32786</td><td>相机WebSocket</td></tr>
+        <tr><td>niwdx-k1</td><td>8788</td><td>32787</td><td>服务通信</td></tr>
+        <tr><td>niwdx-k1</td><td>9876</td><td>32788</td><td>WebSocket相机流（推荐）</td></tr>
+        <tr><td>niwdx-k1</td><td>16888</td><td>32789</td><td>仿真服务</td></tr>
+        <tr><td>niwdx-k1</td><td>38383</td><td>32790</td><td>扩展服务</td></tr>
+        <tr><td>niwdx-k1</td><td>51111</td><td>32791</td><td>控制接口</td></tr>
+      </table>
+
+      <h3>2.4 浏览器查看仿真画面</h3>
+      <div class="callout">
+        <p><strong>推荐方式：</strong>在 Booster Studio 中点击"查看仿真"或"可视化"按钮，内置浏览器会自动显示仿真画面。</p>
+      </div>
+      <p><strong>手动访问方式：</strong></p>
+      <ul>
+        <li><strong>相机流页面</strong>：<code>http://localhost:32788</code></li>
+        <li><strong>WebSocket相机</strong>：<code>ws://localhost:32786</code></li>
+        <li><strong>WebSocket发布流</strong>：<code>ws://localhost:32788/publish</code></li>
+      </ul>
+
+      <h3>2.5 日志收集方法</h3>
+      <div class="warning">
+        <p><strong>重要：</strong>日志在 <strong>niwdx-k1</strong> 容器中，不是 agent-dev 容器！</p>
+      </div>
+
+      <h4>方法一：使用 docker cp 命令（推荐）</h4>
+      <pre>docker cp niwdx-k1:/tmp/booster_agent/soccer_logs/ c:\Users\junsheng\BoosterAgent\soccer_logs\</pre>
+
+      <h4>方法二：查看日志目录内容</h4>
+      <pre>docker exec -i niwdx-k1 bash -c "ls -la /tmp/booster_agent/soccer_logs/"</pre>
+
+      <h4>方法三：查看实时日志</h4>
+      <pre>docker exec -i niwdx-k1 bash -c "tail -f /tmp/booster_agent/soccer_logs/*/*.pretty.log"</pre>
+
+      <h2>三、角色分配机制</h2>
+      <h3>3.1 预设角色定义</h3>
+      <table>
+        <tr><th>角色</th><th>职责</th><th>场上行为</th><th>子树结构</th></tr>
+        <tr><td><strong>chaser</strong></td><td>追球、控球、射门</td><td>始终朝向球移动，进入踢球范围后射门</td><td>Selector → KickBranch | MoveToTarget</td></tr>
+        <tr><td><strong>supporter</strong></td><td>支援、接应、传球</td><td>站在球的侧后方，准备接应</td><td>MoveToTarget</td></tr>
+        <tr><td><strong>goalkeeper</strong></td><td>防守球门、禁区解围</td><td>站在门前，球进禁区时出击</td><td>Selector → KickBranch | MoveToTarget</td></tr>
+        <tr><td><strong>none</strong></td><td>静止（扩展）</td><td>兜底</td><td>WaitForBall</td></tr>
+      </table>
+
+      <h3>3.2 角色分配逻辑</h3>
+      <pre>
+def assign_roles(self, context: PlayContext) -> RoleAssignment:
+    chaser_id = self.select_chaser(context)        # 选择追球者
+    goalkeeper_id = self._configured_goalkeeper()   # 获取配置的守门员
+    
+    mapping = {}
+    for player_id in self.kit.config.player_ids:
+        if player_id == goalkeeper_id:
+            mapping[player_id] = ROLE_GOALKEEPER
+        elif player_id == chaser_id:
+            mapping[player_id] = ROLE_CHASER
+        else:
+            mapping[player_id] = ROLE_SUPPORTER
+    
+    return RoleAssignment(mapping)</pre>
+
+      <h3>3.3 ReadySlot 初始站位</h3>
+      <table>
+        <tr><th>ReadySlot</th><th>球员ID</th><th>职责</th><th>追球优先级</th></tr>
+        <tr><td>CENTER</td><td>1</td><td>主攻手</td><td>最高优先（偏置-0.20）</td></tr>
+        <tr><td>SIDE</td><td>2</td><td>边路辅助</td><td>次优先（偏置-0.10），只传球不射门</td></tr>
+        <tr><td>KEEPER</td><td>3</td><td>门将</td><td>球在危险区时最高优先（偏置-0.75），否则最低优先（偏置+14.0）</td></tr>
+      </table>
+
+      <h2>四、Chaser选择算法</h2>
+      <p>追球者选择由 <code>DefaultPlaybook.select_chaser()</code> 实现，每帧执行一次。采用<strong>三层筛选</strong>过程：</p>
+
+      <h3>4.1 第一层：资格筛选</h3>
+      <p>筛选掉完全不适合成为Chaser的机器人：</p>
+      <ul>
+        <li><strong>KEEPER</strong>：只有球进入己方禁区危险区时才可以追球</li>
+        <li><strong>SIDE</strong>：只有 <code>side_should_challenge()</code> 返回True时才可以追球</li>
+        <li><strong>CENTER</strong>：始终有资格追球</li>
+      </ul>
+
+      <h3>4.2 第二层：代价评分</h3>
+      <p>对有资格的球员计算抢球评分，分值越低越适合成为Chaser：</p>
+      <p><strong>评分 = 距离 + 槽位偏置</strong></p>
+      <table>
+        <tr><th>ReadySlot</th><th>条件</th><th>公式</th><th>偏置</th></tr>
+        <tr><td>CENTER</td><td>无</td><td>distance - 0.20</td><td>-0.20（最优先）</td></tr>
+        <tr><td>SIDE</td><td>无</td><td>distance - 0.10</td><td>-0.10（次优先）</td></tr>
+        <tr><td>KEEPER</td><td>球在危险区</td><td>distance - 0.75</td><td>-0.75（最高优先）</td></tr>
+        <tr><td>KEEPER</td><td>球不在危险区</td><td>distance + 14.0</td><td>+14.0（最低优先）</td></tr>
+      </table>
+
+      <h3>4.3 第三层：平局仲裁</h3>
+      <p>当最低得分差距 &lt; 0.15m 时，取 player_id 最小的，避免频繁切换追球者导致行为不稳定。</p>
+
+      <h2>五、行为树设计</h2>
+      <h3>5.1 行为树节点状态</h3>
+      <ul>
+        <li><code>SUCCESS</code>：执行成功</li>
+        <li><code>FAILURE</code>：执行失败</li>
+        <li><code>RUNNING</code>：正在执行</li>
+      </ul>
+
+      <h3>5.2 复合节点类型</h3>
+      <table>
+        <tr><th>节点类型</th><th>执行逻辑</th><th>适用场景</th></tr>
+        <tr><td>Sequence</td><td>按顺序执行子节点，遇 FAILURE/RUNNING 终止，全部 SUCCESS 才返回成功</td><td>必须一步一步完成的任务流程</td></tr>
+        <tr><td>Selector</td><td>按顺序尝试子节点，遇到第一个 SUCCESS/RUNNING 即返回</td><td>选择第一个可行的行为</td></tr>
+        <tr><td>Parallel</td><td>同时执行多个子节点</td><td>并行任务</td></tr>
+      </table>
+
+      <h3>5.3 顶层行为树结构</h3>
+      <pre>
+TeamStrategyTree
+├── DataLayer (Sequence)
+│   ├── UpdateClock
+│   ├── UpdateWorld
+│   ├── UpdateBall
+│   ├── UpdateGameController
+│   └── UpdateRobotStates
+│
+├── MatchControl (Selector)
+│   ├── INITIAL -> StopAll
+│   ├── READY -> ReadySubtree
+│   ├── SET -> StopAll
+│   ├── PLAYING -> PlaySubtree
+│   └── FINISHED -> StopAll
+│
+├── SafetyGuards (Parallel)
+│   └── 安全检查节点
+│
+└── CommitTeamCommands</pre>
+
+      <h2>六、移动控制策略</h2>
+      <p>移动行为逻辑建立在<strong>反应式控制</strong>基础上，分为三层策略：</p>
+
+      <h3>6.1 第一层：路径绕行</h3>
+      <p>从当前位置画直线到目标，若中途有障碍落在路径走廊里，在障碍侧面生成绕行via点：</p>
+      <pre>
+战术目标点（场系坐标）
+    │
+    ▼
+第一层：路径绕行（_avoidance_target）
+    沿直线检测障碍物，有障碍 → 算绕行 via 点
+    修改目标点，不修改控制指令</pre>
+
+      <h3>6.2 第二层：行走控制</h3>
+      <p>基于 Unicycle 模型，从目标点计算 vx + vyaw：</p>
+      <ul>
+        <li><strong>停止模式</strong>：距离目标过近</li>
+        <li><strong>纯转向模式</strong>：朝向与目标方向偏差较大</li>
+        <li><strong>前进+跟随转向模式</strong>：正常移动</li>
+      </ul>
+
+      <h3>6.3 第三层：转向避让</h3>
+      <p>检测近邻，叠加 vyaw 偏置"偏开"，不修改目标点和 vx：</p>
+      <pre>
+第三层：转向避让（_apply_yaw_avoidance）
+    检测近邻，叠加 vyaw 偏置"偏开"
+    不修改目标点，不修改 vx
+    │
+    ▼
+MoveIntent(vx, vy=0, vyaw)</pre>
+
+      <h2>七、踢球决策链</h2>
+      <p>当Chaser进入踢球范围时，执行以下决策链：</p>
+      <pre>
+踢球决策链（attack.py）
+1. 传球检测 -> 寻找最佳传球目标
+   - 传球评分 = 通路评分 × 0.55 + 推进评分 × 0.30 + 中路偏好 × 0.15
+   - 评分 >= pass_min_score(0.52) 且向前推进 >= pass_min_forward_m(0.35m) 则传球
+
+2. 射门检测 -> 寻找最佳射门角度
+   - 判断是否在射门范围内
+   - 判断射门角度是否有效
+
+3. 带球检测 -> 向前推进
+   - dribble_advance_m(1.15m) 向前推进
+   - dribble_center_pull(0.65) 向中线方向拉力
+
+4. 清球检测 -> 球出界恢复</pre>
+
+      <h2>八、参数配置</h2>
+      <h3>8.1 速度上限</h3>
+      <table>
+        <tr><th>参数</th><th>默认值</th><th>范围</th><th>说明</th></tr>
+        <tr><td>max_linear_speed</td><td>0.8</td><td>0.6~1.2</td><td>线速度上限（m/s）</td></tr>
+        <tr><td>max_angular_speed</td><td>1.0</td><td>0.6~1.5</td><td>角速度上限（rad/s）</td></tr>
+      </table>
+
+      <h3>8.2 踢球迟滞</h3>
+      <table>
+        <tr><th>参数</th><th>默认值</th><th>范围</th><th>说明</th></tr>
+        <tr><td>soccer_kick_enter_distance</td><td>2.5</td><td>2.0~3.0</td><td>距球小于此值进入踢球模式（m）</td></tr>
+        <tr><td>soccer_kick_exit_distance</td><td>3.0</td><td>2.5~3.5</td><td>距球大于此值退出踢球模式（m）</td></tr>
+        <tr><td>soccer_kick_power</td><td>1.5</td><td>0.8~2.5</td><td>踢球力度</td></tr>
+        <tr><td>soccer_kick_exit_delay_sec</td><td>1.5</td><td>0.5~3.0</td><td>退出条件满足后延迟时间（秒）</td></tr>
+      </table>
+
+      <h3>8.3 传球参数</h3>
+      <table>
+        <tr><th>参数</th><th>默认值</th><th>范围</th><th>说明</th></tr>
+        <tr><td>pass_enabled</td><td>True</td><td>True/False</td><td>传球总开关</td></tr>
+        <tr><td>pass_min_score</td><td>0.52</td><td>0.40~0.70</td><td>传球候选最低评分</td></tr>
+        <tr><td>pass_min_forward_m</td><td>0.35</td><td>0.0~1.0</td><td>传球至少向前推进距离（m）</td></tr>
+        <tr><td>pass_lane_clearance</td><td>0.75</td><td>0.50~1.20</td><td>传球路线两侧净空（m）</td></tr>
+      </table>
+
+      <h3>8.4 接应站位</h3>
+      <table>
+        <tr><th>参数</th><th>默认值</th><th>范围</th><th>说明</th></tr>
+        <tr><td>support_depth_m</td><td>1.05</td><td>0.50~2.00</td><td>接应者相对持球者的纵深（m）</td></tr>
+        <tr><td>support_lateral_m</td><td>1.25</td><td>0.50~2.50</td><td>接应者横向拉开距离（m）</td></tr>
+        <tr><td>support_min_spacing_m</td><td>1.15</td><td>0.80~1.80</td><td>队友间最小间距（m）</td></tr>
+      </table>
+
+      <h3>8.5 避障参数</h3>
+      <table>
+        <tr><th>参数</th><th>默认值</th><th>范围</th><th>说明</th></tr>
+        <tr><td>opponent_obstacle_radius</td><td>0.55</td><td>0.40~0.70</td><td>对手障碍半径（m）</td></tr>
+        <tr><td>teammate_obstacle_radius</td><td>0.48</td><td>0.35~0.60</td><td>队友障碍半径（m）</td></tr>
+        <tr><td>obstacle_safety_margin</td><td>0.22</td><td>0.10~0.35</td><td>安全余量（m）</td></tr>
+        <tr><td>yaw_avoid_min_distance_m</td><td>0.78</td><td>0.50~1.20</td><td>转向避让最小距离（m）</td></tr>
+      </table>
+
+      <h2>九、日志系统与本地存储方案</h2>
+      <h3>9.1 日志位置</h3>
+      <div class="callout">
+        <p><strong>重要：</strong>策略代码在 <strong>niwdx-k1</strong> 容器中运行，因此日志也在这个容器中！</p>
+      </div>
+      <p>默认日志路径：<code>/tmp/booster_agent/soccer_logs/</code></p>
+
+      <h3>9.2 日志目录创建问题（已修复）</h3>
+      <div class="warning">
+        <p><strong>问题：</strong>之前运行时日志目录不存在，导致日志无法输出。</p>
+        <p><strong>解决方案：</strong>已在 <code>telemetry.py</code> 中添加了目录自动创建逻辑，同时手动在容器中创建了目录。</p>
+      </div>
+
+      <h3>9.3 环境变量配置</h3>
+      <table>
+        <tr><th>环境变量</th><th>说明</th><th>默认值</th></tr>
+        <tr><td>SOCCER_LOG</td><td>日志模式：jsonl/on/true/1 或 off/none/false/0</td><td>jsonl</td></tr>
+        <tr><td>SOCCER_LOG_DIR</td><td>日志目录路径</td><td>/tmp/booster_agent/soccer_logs</td></tr>
+        <tr><td>SOCCER_LOG_FILE</td><td>指定日志文件路径（覆盖SOCCER_LOG_DIR）</td><td>无</td></tr>
+        <tr><td>SOCCER_PRETTY_LOG</td><td>是否生成美化日志</td><td>on</td></tr>
+        <tr><td>SOCCER_RUN_ID</td><td>运行ID（用于关联多通道日志）</td><td>自动生成</td></tr>
+      </table>
+
+      <h3>9.4 日志文件格式</h3>
+      <ul>
+        <li><strong>JSONL 格式</strong>：<code>{run_id}/soccersim.teamX.jsonl</code>，适合程序解析</li>
+        <li><strong>Pretty 格式</strong>：<code>{run_id}/soccersim.teamX.pretty.log</code>，适合人工查看</li>
+      </ul>
+
+      <h3>9.5 日志内容</h3>
+      <p>每条日志记录包含以下字段：</p>
+      <pre>
+{
+  "ts_unix_ns": 时间戳(纳秒),
+  "monotonic_sec": 单调时间(秒),
+  "run_id": "运行ID",
+  "source": "soccersim",
+  "level": "INFO/WARN/ERROR",
+  "event": "事件名称",
+  "message": "消息",
+  "field_*": 自定义字段
+}</pre>
+
+      <h2>十、策略优化建议</h2>
+      <h3>10.1 进攻优化</h3>
+      <ul>
+        <li><strong>增大传球阈值</strong>：降低 <code>pass_min_score</code> 鼓励更多传球配合</li>
+        <li><strong>增加带球推进</strong>：增大 <code>dribble_advance_m</code> 让带球更进取</li>
+        <li><strong>调整支援站位</strong>：减小 <code>support_depth_m</code> 让接应者更靠近球</li>
+      </ul>
+
+      <h3>10.2 防守优化</h3>
+      <ul>
+        <li><strong>收紧避障半径</strong>：减小 <code>opponent_obstacle_radius</code> 更敢贴身防守</li>
+        <li><strong>调整门将出击</strong>：修改 <code>goalkeeper_challenge_margin_m</code> 调整出击时机</li>
+      </ul>
+
+      <h3>10.3 稳定性优化</h3>
+      <ul>
+        <li><strong>减小速度上限</strong>：降低 <code>max_linear_speed</code> 减少急停超调</li>
+        <li><strong>增大踢球退出延迟</strong>：增大 <code>soccer_kick_exit_delay_sec</code> 避免频繁切换</li>
+      </ul>
+
+      <h2>十一、策略优化计划书</h2>
+      <h3>11.1 优化目标</h3>
+      <p>通过持续改进策略代码，实现以下目标：</p>
+      <ul>
+        <li><strong>提高进球效率</strong>：增加进攻威胁，提升射门成功率</li>
+        <li><strong>加强防守稳定性</strong>：减少失球，提高禁区保护能力</li>
+        <li><strong>提升团队协作</strong>：优化传球配合，实现多点进攻</li>
+        <li><strong>增强环境适应性</strong>：应对不同对手策略，提高比赛胜率</li>
+      </ul>
+
+      <h3>11.2 优化阶段规划</h3>
+      <table>
+        <tr><th>阶段</th><th>时间</th><th>重点任务</th><th>预期成果</th></tr>
+        <tr><td><strong>第一阶段</strong></td><td>第1-2周</td><td>基础测试与数据收集</td><td>建立日志分析体系，获取比赛数据</td></tr>
+        <tr><td><strong>第二阶段</strong></td><td>第3-4周</td><td>角色分配优化</td><td>改进Chaser选择算法，提升抢球效率</td></tr>
+        <tr><td><strong>第三阶段</strong></td><td>第5-6周</td><td>进攻战术优化</td><td>优化传球和射门决策，增加进攻手段</td></tr>
+        <tr><td><strong>第四阶段</strong></td><td>第7-8周</td><td>防守战术优化</td><td>改进门将策略，加强禁区保护</td></tr>
+        <tr><td><strong>第五阶段</strong></td><td>第9-10周</td><td>综合优化与测试</td><td>整合优化，提高整体胜率</td></tr>
+      </table>
+
+      <h3>11.3 详细修改计划</h3>
+
+      <h4>11.3.1 角色分配优化</h4>
+      <p><strong>修改文件：</strong> <code>src/play/playbook.py</code></p>
+      <ul>
+        <li><strong>优化Chaser选择算法</strong>：
+          <ul>
+            <li>引入速度因素：考虑球员当前速度，正在朝向球移动的球员优先</li>
+            <li>加入位置评估：考虑球员与球的连线方向，避免选到背向球的球员</li>
+            <li>动态调整ReadySlot偏置：根据场上局势实时调整各角色优先级</li>
+          </ul>
+        </li>
+        <li><strong>改进Supporter分配逻辑</strong>：
+          <ul>
+            <li>根据Chaser位置动态分配支援位置</li>
+            <li>考虑防守需求，确保至少一名Supporter留在后方</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h4>11.3.2 进攻战术优化</h4>
+      <p><strong>修改文件：</strong> <code>src/tactics/targeting/attack.py</code></p>
+      <ul>
+        <li><strong>传球优化</strong>：
+          <ul>
+            <li>增加传球目标预测：考虑队友移动趋势</li>
+            <li>优化传球路线选择：避开对手拦截区域</li>
+            <li>提高长传能力：增加传球距离范围</li>
+          </ul>
+        </li>
+        <li><strong>射门优化</strong>：
+          <ul>
+            <li>改进射门角度计算：考虑球门宽度和守门员位置</li>
+            <li>增加头球射门：利用身高优势</li>
+            <li>优化射门时机：选择最佳射门时刻</li>
+          </ul>
+        </li>
+        <li><strong>带球优化</strong>：
+          <ul>
+            <li>增加盘带技巧：绕过防守球员</li>
+            <li>优化带球路线：朝向球门方向推进</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h4>11.3.3 防守战术优化</h4>
+      <p><strong>修改文件：</strong> <code>src/play/default_roles.py</code></p>
+      <ul>
+        <li><strong>门将策略优化</strong>：
+          <ul>
+            <li>动态出击时机：根据球位置和速度决定是否出击</li>
+            <li>站位优化：根据场上局势调整守门位置</li>
+            <li>增加扑救动作：针对不同射门类型</li>
+          </ul>
+        </li>
+        <li><strong>后卫防守优化</strong>：
+          <ul>
+            <li>人盯人防守：根据对手位置分配防守任务</li>
+            <li>区域防守：覆盖关键防守区域</li>
+            <li>协防配合：队友间互相支援</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h4>11.3.4 移动控制优化</h4>
+      <p><strong>修改文件：</strong> <code>src/tactics/motion.py</code></p>
+      <ul>
+        <li><strong>路径规划优化</strong>：
+          <ul>
+            <li>引入A*算法：实现更智能的避障路径</li>
+            <li>动态路径更新：实时调整路线</li>
+          </ul>
+        </li>
+        <li><strong>速度控制优化</strong>：
+          <ul>
+            <li>自适应速度：根据距离和目标调整速度</li>
+            <li>急停优化：减少超调</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>11.4 比赛信息获取与分析</h3>
+
+      <h4>11.4.1 数据采集点</h4>
+      <p>通过结构化日志系统采集以下关键信息：</p>
+      <table>
+        <tr><th>数据类型</th><th>关键字段</th><th>用途</th></tr>
+        <tr><td><strong>球信息</strong></td><td>位置、速度、方向</td><td>分析控球率、传球成功率</td></tr>
+        <tr><td><strong>球员信息</strong></td><td>位置、速度、角色、动作</td><td>分析角色分配效果、移动效率</td></tr>
+        <tr><td><strong>比赛状态</strong></td><td>比分、时间、阶段</td><td>分析比赛走势、关键时刻表现</td></tr>
+        <tr><td><strong>战术决策</strong></td><td>传球目标、射门角度、带球路线</td><td>分析决策质量、优化策略</td></tr>
+        <tr><td><strong>执行结果</strong></td><td>踢球成功/失败、进球、失球</td><td>评估策略有效性</td></tr>
+      </table>
+
+      <h4>11.4.2 数据存储位置</h4>
+      <p>日志文件存储在 <strong>niwdx-k1</strong> 容器中：</p>
+      <ul>
+        <li><strong>策略日志</strong>：<code>/tmp/booster_agent/soccer_logs/{run_id}/</code></li>
+        <li><strong>ROS2系统日志</strong>：<code>/tmp/booster_agent/com.boosterobotics.default/ros_logs/</code></li>
+      </ul>
+
+      <h4>11.4.3 数据格式</h4>
+      <p>日志采用JSONL格式，每条记录包含：</p>
+      <pre>
+{
+  "ts_unix_ns": 1625097600000000000,      // 时间戳(纳秒)
+  "monotonic_sec": 123.456,                // 单调时间(秒)
+  "run_id": "abc123",                      // 运行ID
+  "source": "soccersim",                   // 数据源
+  "level": "INFO",                         // 日志级别
+  "event": "ball_update",                  // 事件名称
+  "message": "球位置更新",                  // 消息
+  "field_ball_x": 1.5,                     // 球X坐标
+  "field_ball_y": 0.0,                     // 球Y坐标
+  "field_ball_vx": 0.5,                    // 球X速度
+  "field_ball_vy": 0.3                     // 球Y速度
+}</pre>
+
+      <h4>11.4.4 数据反馈流程</h4>
+      <pre>
+比赛运行 → 日志生成(niwdx-k1) → docker cp复制 → 策略分析 → 参数调整 → 代码修改 → 重新测试
+    │               │                 │            │            │            │            │
+    ▼               ▼                 ▼            ▼            ▼            ▼            ▼
+  仿真环境      容器内日志        本地文件      效果评估    优化决策    代码更新    验证效果</pre>
+
+      <h3>11.5 需要用户提供的信息</h3>
+      <p>为了进行策略优化，需要用户运行比赛后提供以下数据：</p>
+      <ul>
+        <li><strong>完整日志文件</strong>：从 niwdx-k1 容器复制的 <code>.jsonl</code> 和 <code>.pretty.log</code> 文件</li>
+        <li><strong>比赛录像/截图</strong>：关键比赛时刻的画面</li>
+        <li><strong>比赛结果</strong>：比分、控球率、射门次数等统计数据</li>
+        <li><strong>观察报告</strong>：用户观察到的问题和改进建议</li>
+      </ul>
+
+      <h3>11.6 优化评估指标</h3>
+      <table>
+        <tr><th>评估维度</th><th>指标</th><th>目标值</th></tr>
+        <tr><td><strong>进攻效率</strong></td><td>进球数/比赛</td><td>≥ 2球</td></tr>
+        <tr><td></td><td>射门成功率</td><td>≥ 20%</td></tr>
+        <tr><td></td><td>传球成功率</td><td>≥ 70%</td></tr>
+        <tr><td><strong>防守能力</strong></td><td>失球数/比赛</td><td>≤ 1球</td></tr>
+        <tr><td></td><td>禁区保护率</td><td>≥ 80%</td></tr>
+        <tr><td><strong>团队协作</strong></td><td>平均传球次数/进攻</td><td>≥ 3次</td></tr>
+        <tr><td></td><td>角色切换次数/比赛</td><td>≤ 10次</td></tr>
+        <tr><td><strong>移动效率</strong></td><td>到达目标时间</td><td>≤ 3秒</td></tr>
+        <tr><td></td><td>避障成功率</td><td>≥ 95%</td></tr>
+      </table>
+
+      <h3>11.7 风险与应对</h3>
+      <table>
+        <tr><th>风险</th><th>影响</th><th>应对措施</th></tr>
+        <tr><td><strong>策略过拟合</strong></td><td>对特定对手有效，泛化能力差</td><td>测试多种对手策略，保持策略通用性</td></tr>
+        <tr><td><strong>参数调优困难</strong></td><td>参数众多，难以找到最优组合</td><td>采用实验设计方法，逐步优化</td></tr>
+        <tr><td><strong>行为不稳定</strong></td><td>机器人频繁切换动作，表现失常</td><td>增加迟滞机制，减少状态切换</td></tr>
+        <tr><td><strong>计算开销过大</strong></td><td>决策延迟影响实时性</td><td>优化算法复杂度，使用高效数据结构</td></tr>
+      </table>
+
+      <h2>十二、版本历史</h2>
+      <table>
+        <tr><th>版本</th><th>日期</th><th>变更内容</th></tr>
+        <tr><td>v1.0</td><td>2026-07-12</td><td>初始版本，包含完整策略文档和本地日志方案</td></tr>
+        <tr><td>v1.1</td><td>2026-07-12</td><td>整合策略优化计划书，增加优化阶段规划和数据反馈流程</td></tr>
+        <tr><td>v1.2</td><td>2026-07-12</td><td>日志路径改回默认地址，本地存储方案作为备选</td></tr>
+        <tr><td>v1.3</td><td>2026-07-12</td><td>整合完整开发流程，增加Docker容器端口映射、浏览器查看仿真画面方式、日志收集方法</td></tr>
+        <tr><td>v1.4</td><td>2026-07-12</td><td><strong>修正运行流程：</strong>明确agent-dev负责编译构建生成.agent文件，niwdx-k1负责运行和日志输出；添加容器职责分工说明；修正日志收集命令指向niwdx-k1容器；修复telemetry.py日志目录自动创建问题</td></tr>
+      </table>
+
+      <div class="success" style="margin-top: 30px;">
+        <p><strong>策略文件位置：</strong><code>strategy/strategy_v1.4.html</code></p>
+        <p><strong>日志路径配置：</strong><code>src/soccer_framework/telemetry.py</code> 已修复</p>
+        <p><strong>日志目录：</strong>niwdx-k1容器中的 <code>/tmp/booster_agent/soccer_logs/</code> 已创建</p>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
