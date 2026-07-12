@@ -14,6 +14,8 @@ non-PLAY branches. To change tactics, override ``assign_roles``, customize
 
 from __future__ import annotations
 
+import math
+
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
@@ -156,9 +158,66 @@ class DefaultPlaybook(Playbook):
         self.register_role(GoalkeeperRole())
 
     def assign_roles(self, context: PlayContext) -> RoleAssignment:
-        chaser_id = self.select_chaser(context)
+        """基于距离球的位置分配角色：距离球最近的非守门员球员成为chaser。
+        
+        规则：
+        1. 守门员固定不变
+        2. 距离球最近的非守门员球员成为chaser（追球者）
+        3. 其他球员成为supporter（支援者）
+        4. 当球距离supporter比距离chaser更近时，两者身份互换
+        """
+        ball = context.known_ball
+        config = self.kit.config
+        
         goalkeeper_id = self._configured_goalkeeper()
-
+        if goalkeeper_id is None:
+            goalkeeper_id = min(config.player_ids)
+        
+        # 获取所有非守门员球员
+        field_players = [p for p in config.player_ids if p != goalkeeper_id]
+        
+        # 如果球信息无效，使用默认分配
+        if ball is None:
+            return self._default_role_assignment(goalkeeper_id, field_players)
+        
+        # 计算每个球员到球的距离
+        player_distances: list[tuple[float, int]] = []
+        for player_id in field_players:
+            robot = context.teammates.get(player_id)
+            if robot is None or robot.pose is None:
+                player_distances.append((float('inf'), player_id))
+                continue
+            distance = math.hypot(robot.pose.x - ball.x, robot.pose.y - ball.y)
+            player_distances.append((distance, player_id))
+        
+        # 按距离排序，选择最近的作为chaser
+        player_distances.sort(key=lambda x: x[0])
+        
+        # 使用平局判定范围，避免角色频繁切换
+        tie_margin = config.strategy.teammate_challenge_tie_margin_m
+        closest_distance = player_distances[0][0]
+        tied_ids = [
+            player_id for distance, player_id in player_distances 
+            if distance <= closest_distance + tie_margin
+        ]
+        chaser_id = min(tied_ids)
+        
+        # 构建角色映射
+        mapping: dict[int, str] = {}
+        for player_id in config.player_ids:
+            if player_id == goalkeeper_id:
+                mapping[player_id] = ROLE_GOALKEEPER
+            elif player_id == chaser_id:
+                mapping[player_id] = ROLE_CHASER
+            else:
+                mapping[player_id] = ROLE_SUPPORTER
+        
+        return RoleAssignment(mapping)
+    
+    def _default_role_assignment(self, goalkeeper_id: int, field_players: list[int]) -> RoleAssignment:
+        """默认角色分配，当球信息无效时使用。"""
+        chaser_id = min(field_players) if field_players else min(self.kit.config.player_ids)
+        
         mapping: dict[int, str] = {}
         for player_id in self.kit.config.player_ids:
             if player_id == goalkeeper_id:
@@ -167,7 +226,7 @@ class DefaultPlaybook(Playbook):
                 mapping[player_id] = ROLE_CHASER
             else:
                 mapping[player_id] = ROLE_SUPPORTER
-
+        
         return RoleAssignment(mapping)
 
     # Internals

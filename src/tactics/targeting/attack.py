@@ -59,8 +59,13 @@ def select_kick_target(
 ) -> Pose2D:
     """Decide this tick's aim target for a center chaser.
 
-    Decision order: sideline recovery, restart touch, best pass, clear shot lane,
-    and finally dribble forward.
+    Decision order: sideline recovery, restart touch, shot check, dribble depth,
+    then pass as secondary option.
+    
+    【优化】优先带球深度，避免过早传球：
+    1. 先检查是否有清晰的射门机会
+    2. 如果球已经在进攻区域，优先带球深入而不是传球
+    3. 只有在带球无法推进或传球明显更优时才选择传球
     """
 
     ball = context.known_ball
@@ -77,6 +82,44 @@ def select_kick_target(
             return Pose2D(teammate.x, teammate.y, 0.0)
         return dribble_target(config, field, ball)
 
+    # 【优化1】优先检查是否有清晰的射门机会
+    if shot_lane_is_clear(config, field, obstacles, context):
+        return Pose2D(field.opponent_goal_x(), 0.0, 0.0)
+    
+    # 【优化2】如果球已经在进攻区域，优先带球深入而不是传球
+    # 判断标准：球超过半场且距离对方球门比距离传球目标更近
+    field_length = config.field_length
+    attack_threshold = field_length * 0.15  # 进攻区域阈值
+    
+    if ball.x > attack_threshold:
+        # 球在进攻区域，优先带球深度
+        # 只有当传球能显著改善局势时才传球（如形成绝佳射门角度）
+        pass_target = best_pass_target(
+            config, obstacles,
+            player_id, context, is_player_allowed,
+        )
+        
+        if pass_target is not None:
+            # 计算带球推进的价值
+            dribble_advance = config.strategy.dribble_advance_m
+            current_dribble_x = ball.x + dribble_advance
+            
+            # 计算传球的推进价值
+            pass_forward_gain = pass_target.x - ball.x
+            
+            # 只有当传球的前进增益显著大于带球增益时才传球
+            # 否则优先带球深入
+            if pass_forward_gain > dribble_advance * 1.8:
+                # 传球有明显优势，选择传球
+                return Pose2D(pass_target.x, pass_target.y, 0.0)
+            else:
+                # 带球更有价值，继续深入
+                return dribble_target(config, field, ball)
+        else:
+            # 没有好的传球目标，带球深入
+            return dribble_target(config, field, ball)
+    
+    # 【优化3】球在中场或防守区域，正常评估传球
     teammate = best_pass_target(
         config, obstacles,
         player_id, context, is_player_allowed,
@@ -84,8 +127,6 @@ def select_kick_target(
     if teammate is not None:
         return Pose2D(teammate.x, teammate.y, 0.0)
 
-    if shot_lane_is_clear(config, field, obstacles, context):
-        return Pose2D(field.opponent_goal_x(), 0.0, 0.0)
     return dribble_target(config, field, ball)
 
 

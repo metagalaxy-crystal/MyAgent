@@ -130,22 +130,142 @@ class MotionController:
         kick_theta: float,
         reason: str,
     ) -> RobotCommand:
-        """Generate a kick command and mark the player as kicking to trigger kick hysteresis."""
+        """Generate a kick command and mark the player as kicking to trigger kick hysteresis.
+        
+        【优化】动态调整踢球力度：
+        - 计算球运动方向与球场边界的交点
+        - 交点与球门的距离为 d1，与 crasher 的距离为 d2
+        - d1 越大踢球力度适当变小（避免球出界）
+        - d2 越大踢球力度适当变大（需要更大力度才能踢到）
+        """
         ball = context.known_ball
         robot = context.teammates.get(player_id)
         if robot is None or robot.pose is None:
             return RobotCommand.stop(f"{reason}: waiting for pose")
         self._kicker.mark_kicking(player_id)
         rel_ball = field_to_relative(ball.x, ball.y, robot.pose)
+        
+        # 计算动态踢球力度
+        dynamic_power = self._calculate_dynamic_kick_power(ball, kick_theta, robot.pose)
+        
         return RobotCommand(
             intent=KickIntent(
                 direction=normalize_angle(kick_theta - robot.pose.theta),
-                power=self._config.strategy.soccer_kick_power,
+                power=dynamic_power,
                 ball_x=rel_ball.x,
                 ball_y=rel_ball.y,
             ),
             reason=reason,
         )
+    
+    def _calculate_dynamic_kick_power(self, ball: BallState, kick_theta: float, robot_pose: Pose2D) -> float:
+        """计算动态踢球力度。
+        
+        根据球运动方向与边界交点的距离来调整踢球力度。
+        """
+        base_power = self._config.strategy.soccer_kick_power
+        config = self._config
+        
+        # 计算球运动方向与球场边界的交点
+        intersection_x, intersection_y = self._calculate_boundary_intersection(ball, kick_theta)
+        
+        if intersection_x is None or intersection_y is None:
+            return base_power
+        
+        # 计算 d1：交点与球门的距离
+        goal_x = self._field.opponent_goal_x()
+        d1 = math.hypot(intersection_x - goal_x, intersection_y)
+        
+        # 计算 d2：交点与 crasher 的距离
+        d2 = math.hypot(intersection_x - robot_pose.x, intersection_y - robot_pose.y)
+        
+        # 根据 d1 和 d2 调整踢球力度
+        # d1 越大，力度越小（避免球出界），影响更大且衰减快
+        # d2 越大，力度适当变大（需要更大力度），影响较小
+        # d1 和 d2 呈反比关系：d1 越大，d2 的补偿作用越弱
+        
+        max_d1 = config.field_length  # 最大可能距离
+        max_d2 = config.field_length
+        
+        # d1 因子：使用平方根反比例函数衰减，略微降低权重（0.3 ~ 1.0）
+        d1_ratio = d1 / max_d1
+        d1_factor = 1.0 / math.sqrt(1.0 + 6.0 * d1_ratio)  # d1=0时=1.0, d1=max时≈0.38
+        d1_factor = max(0.3, min(1.0, d1_factor))
+        
+        # d2 因子：线性调整，再略微降低权重（0.7 ~ 1.4）
+        d2_ratio = d2 / max_d2
+        d2_factor = 0.7 + d2_ratio * 0.7
+        
+        # d1 和 d2 反比关系：d1 越大，d2 的权重越小
+        # 当 d1 很小时，d2 完全发挥作用；d1 很大时，d2 几乎不起作用
+        # 使用平方根让衰减更平缓
+        d2_weight = math.sqrt(1.0 - d1_ratio) * 0.8  # d1 越小，d2 权重越大，整体降低
+        combined_factor = d1_factor * (1.0 + (d2_factor - 1.0) * d2_weight)
+        
+        # 限制力度范围，下限为1.8
+        dynamic_power = base_power * combined_factor
+        dynamic_power = max(1.8, min(2.5, dynamic_power))
+        
+        return dynamic_power
+    
+    def _calculate_boundary_intersection(self, ball: BallState, kick_theta: float) -> tuple[float | None, float | None]:
+        """计算球运动方向与球场边界的交点。
+        
+        返回交点坐标，如果在球场内没有交点则返回 None。
+        """
+        config = self._config
+        half_length = config.field_length / 2.0
+        half_width = config.field_width / 2.0
+        
+        ball_x = ball.x
+        ball_y = ball.y
+        
+        # 计算单位方向向量
+        dx = math.cos(kick_theta)
+        dy = math.sin(kick_theta)
+        
+        # 如果方向向量几乎为零，返回 None
+        if abs(dx) < 0.001 and abs(dy) < 0.001:
+            return None, None
+        
+        # 计算与各边界的交点距离
+        t_values = []
+        
+        # 上边界 y = half_width
+        if dy > 0.001:
+            t = (half_width - ball_y) / dy
+            if t > 0:
+                t_values.append(t)
+        
+        # 下边界 y = -half_width
+        if dy < -0.001:
+            t = (-half_width - ball_y) / dy
+            if t > 0:
+                t_values.append(t)
+        
+        # 右边界 x = half_length
+        if dx > 0.001:
+            t = (half_length - ball_x) / dx
+            if t > 0:
+                t_values.append(t)
+        
+        # 左边界 x = -half_length
+        if dx < -0.001:
+            t = (-half_length - ball_x) / dx
+            if t > 0:
+                t_values.append(t)
+        
+        if not t_values:
+            return None, None
+        
+        # 找到最近的交点
+        min_t = min(t_values)
+        
+        # 计算交点坐标
+        intersection_x = ball_x + dx * min_t
+        intersection_y = ball_y + dy * min_t
+        
+        return intersection_x, intersection_y
 
     def approach_target(
         self,
