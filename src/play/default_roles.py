@@ -9,7 +9,6 @@ base-class contracts.
 from __future__ import annotations
 
 import math
-import random
 from typing import TYPE_CHECKING
 
 import py_trees
@@ -184,7 +183,7 @@ class ChaserRole(RoleStrategy):
 class SupporterRole(RoleStrategy):
     """Attacking support role; uses :meth:`Targeting.support_target` for positioning.
     
-    【优化v2.1】改进了支援位置计算，确保传球有人接应，考虑对手拦截风险。
+    【优化】增强了支援位置计算，动态配合 chaser 的进攻位置。
     """
 
     name = "supporter"
@@ -195,139 +194,58 @@ class SupporterRole(RoleStrategy):
         player_id: int,
         context: PlayContext,
     ) -> Pose2D:
+        # 【优化点5】动态支援位置：根据 chaser 的位置调整支援位置
+        # 当 chaser 在进攻时，supporter 应该移动到传球接应位置
         base_target = kit.targeting.support_target(
             player_id,
             context,
             kit.is_player_allowed,
         )
         
-        # 【优化v2.1】改进支援位置：确保传球有人接，考虑对手位置
-        return self._improved_support_target(kit, player_id, context, base_target)
+        return self._enhanced_support_target(kit, player_id, context, base_target)
     
-    def _improved_support_target(self, kit: "SoccerKit", player_id: int, context: PlayContext, base_target: Pose2D) -> Pose2D:
-        """【优化v2.2】改进版支援位置计算。
+    def _enhanced_support_target(self, kit: "SoccerKit", player_id: int, context: PlayContext, base_target: Pose2D) -> Pose2D:
+        """增强版支援位置计算。
         
-        主要改进：
-        1. 找到实际的 chaser（通过距离球最近的队友）
-        2. 在传球路线上找最佳接应点，确保传球后队友能接住
-        3. 考虑敌方球员位置，避免跑到对手密集区域
-        4. 根据球的位置调整接应深度
-        5. 增加传球成功率评估，选择更好的接应位置
-        6. 当球在防守区域时，支援位置偏向防守
+        根据球的位置和 chaser 的位置，动态调整支援位置，形成更好的进攻阵型。
         """
         ball = context.known_ball
         field = kit.field
         config = kit.config
         
-        chaser_pose = self._find_chaser_pose(kit, context)
-        
-        if chaser_pose is not None:
-            dx = ball.x - chaser_pose.x
-            dy = ball.y - chaser_pose.y
-            dist = math.hypot(dx, dy)
+        # 如果球在进攻区域，调整支援位置到更靠近传球路线的位置
+        if ball.x > config.field_length * 0.1:
+            # 找到当前的 chaser
+            chaser_pose = None
+            for tid, robot in context.teammates.items():
+                if tid != player_id and robot.pose is not None:
+                    # 假设距离球最近的队友是 chaser
+                    chaser_pose = robot.pose
+                    break
             
-            if dist > 0.3:
-                # 判断当前是进攻还是防守
-                # 球在己方半场为防守，在对方半场为进攻
-                is_attacking = ball.x > 0
+            if chaser_pose is not None:
+                # 在 chaser 和球的连线延长线上找一个接应位置
+                # 这样可以形成三角传球配合
+                dx = ball.x - chaser_pose.x
+                dy = ball.y - chaser_pose.y
+                dist = math.hypot(dx, dy)
                 
-                if is_attacking:
-                    # 进攻时：根据球的位置动态调整接应距离
-                    attack_factor = min(1.0, max(0.3, (ball.x + config.field_length / 2) / config.field_length))
-                    extend_dist = 1.5 + attack_factor * 0.8  # 接应距离在 1.5m-2.3m 之间
-                    
-                    # 沿传球方向延长找接应位置
-                    # 考虑到传球角度，Y方向散开更大，形成更开阔的传球选择
-                    extend_x = ball.x + (dx / dist) * extend_dist
-                    extend_y = ball.y + (dy / dist) * 0.8
-                    
-                    # 考虑对手位置，避开对手密集区域
-                    avoid_opponent_y = self._avoid_opponent_dense_area(extend_y, context, config)
-                    extend_y = avoid_opponent_y
+                if dist > 0.5:
+                    # 沿传球方向延长 2.0m 的位置作为接应点
+                    extend_x = ball.x + (dx / dist) * 2.0
+                    extend_y = ball.y + (dy / dist) * 0.8  # Y方向稍微散开
                     
                     # 确保在场地范围内
-                    half_length = config.field_length / 2
-                    half_width = config.field_width / 2
-                    extend_x = max(-half_length + 0.5, min(half_length - 0.5, extend_x))
-                    extend_y = max(-half_width + 0.5, min(half_width - 0.5, extend_y))
+                    extend_x = max(-config.field_length / 2, min(config.field_length / 2, extend_x))
+                    extend_y = max(-config.field_width / 2, min(config.field_width / 2, extend_y))
                     
                     # 与原目标进行加权平均，平滑过渡
-                    target_x = base_target.x * (1.0 - attack_factor * 0.7) + extend_x * (attack_factor * 0.7)
-                    target_y = base_target.y * (1.0 - attack_factor * 0.7) + extend_y * (attack_factor * 0.7)
+                    target_x = base_target.x * 0.3 + extend_x * 0.7
+                    target_y = base_target.y * 0.3 + extend_y * 0.7
                     
-                    return Pose2D(target_x, target_y, field.face_ball_theta(target_x, target_y, ball))
-                else:
-                    # 防守时：支援位置偏向防守，帮助后卫协防
-                    # 在球的后方找接应位置，准备解围或传球
-                    defend_factor = min(1.0, max(0.3, (-ball.x + config.field_length / 2) / config.field_length))
-                    defend_dist = 1.0 + defend_factor * 0.5
-                    
-                    extend_x = ball.x - (dx / dist) * defend_dist
-                    extend_y = ball.y + (dy / dist) * 0.5
-                    
-                    half_length = config.field_length / 2
-                    half_width = config.field_width / 2
-                    extend_x = max(-half_length + 0.5, min(half_length - 0.5, extend_x))
-                    extend_y = max(-half_width + 0.5, min(half_width - 0.5, extend_y))
-                    
-                    target_x = base_target.x * (1.0 - defend_factor * 0.5) + extend_x * (defend_factor * 0.5)
-                    target_y = base_target.y * (1.0 - defend_factor * 0.5) + extend_y * (defend_factor * 0.5)
-                    
-                    return Pose2D(target_x, target_y, field.face_ball_theta(target_x, target_y, ball))
+                    return Pose2D(target_x, target_y, field.attack_theta())
         
         return base_target
-    
-    def _find_chaser_pose(self, kit: "SoccerKit", context: PlayContext) -> Pose2D | None:
-        """【优化v2.1】找到当前 chaser 的位置。
-        
-        通过查询 playbook 的角色分配结果来确定谁是 chaser。
-        为了避免性能问题，这里使用一个简单的方法：找到距离球最近的队友作为 chaser。
-        这比重新调用 assign_roles 更高效。
-        """
-        ball = context.known_ball
-        
-        # 找到距离球最近的队友作为 chaser
-        closest_pose = None
-        closest_dist = float('inf')
-        
-        for tid, robot in context.teammates.items():
-            if robot.pose is not None:
-                dist = math.hypot(robot.pose.x - ball.x, robot.pose.y - ball.y)
-                if dist < closest_dist:
-                    closest_dist = dist
-                    closest_pose = robot.pose
-        
-        return closest_pose
-    
-    def _avoid_opponent_dense_area(self, target_y: float, context: PlayContext, config) -> float:
-        """【优化v2.1】避开对手密集区域。
-        
-        如果目标位置附近有太多对手，调整 Y 坐标避开。
-        """
-        half_width = config.field_width / 2
-        opponent_density = 0
-        avg_opponent_y = 0
-        
-        for opponent in context.opponents.values():
-            if opponent.pose is not None:
-                # 只考虑在前方区域的对手
-                if opponent.pose.x > context.known_ball.x - 1.0:
-                    y_dist = abs(opponent.pose.y - target_y)
-                    if y_dist < 1.5:
-                        opponent_density += 1
-                        avg_opponent_y += opponent.pose.y
-        
-        # 如果目标位置附近有2个以上对手，调整位置
-        if opponent_density >= 2:
-            avg_opponent_y /= opponent_density
-            # 向远离对手的方向移动
-            if target_y < avg_opponent_y:
-                new_y = target_y - 0.8
-            else:
-                new_y = target_y + 0.8
-            return max(-half_width + 0.5, min(half_width - 0.5, new_y))
-        
-        return target_y
 
     def build_subtree(
         self,

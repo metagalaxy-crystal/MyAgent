@@ -76,7 +76,7 @@ class SoccerStrategyTuning:
     # Use enter/exit thresholds plus delay to prevent flapping around distance boundaries.
     soccer_kick_enter_distance: float = 2.8  # 【优化点12】增加踢球进入距离，让机器人更早进入踢球模式 (原2.5)
     soccer_kick_exit_distance: float = 3.2  # 对应调整退出距离 (原3.0)
-    soccer_kick_power: float = 1.5  # 【优化v2.1】降低踢球力度，避免球出界 (原1.8)
+    soccer_kick_power: float = 1.8  # 【优化点13】增加踢球力度，提高射门成功率 (原1.5)
     soccer_kick_min_active_sec: float = 0.8  # 减少最小踢球持续时间，提高响应速度 (原1.0)
     soccer_kick_exit_delay_sec: float = 1.2  # 减少退出延迟 (原1.5)
 
