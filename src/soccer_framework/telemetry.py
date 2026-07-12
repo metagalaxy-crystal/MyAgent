@@ -24,7 +24,17 @@ from typing import Any, Protocol, TextIO, TypeAlias
 JsonValue: TypeAlias = (
     None | bool | int | float | str | list["JsonValue"] | dict[str, "JsonValue"]
 )
-DEFAULT_LOG_DIR = Path("/tmp/booster_agent/soccer_logs")
+def _default_log_dir() -> Path:
+    import platform
+    system = platform.system()
+    if system == "Windows":
+        return Path.home() / "BoosterAgent" / "soccer_logs"
+    elif system == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "BoosterAgent" / "soccer_logs"
+    else:
+        return Path("/tmp/booster_agent/soccer_logs")
+
+DEFAULT_LOG_DIR = _default_log_dir()
 _OFF_VALUES = {"0", "false", "off", "none", "disabled", "no"}
 _ON_VALUES = {"1", "true", "on", "jsonl", "yes"}
 
